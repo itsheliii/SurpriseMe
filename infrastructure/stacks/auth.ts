@@ -11,6 +11,7 @@ export class AuthStack extends Stack {
     super(scope, id);
 
     this.userPool = new UserPool(this, "Users", {
+      userPoolName: "surpriseme-users",
       signInAliases: { email: true },
       selfSignUpEnabled: true,
       removalPolicy: RemovalPolicy.RETAIN,
