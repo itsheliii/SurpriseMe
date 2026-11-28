@@ -6,6 +6,7 @@ import type { Construct } from "constructs";
 export class AuthStack extends Stack {
   readonly userPool: UserPool;
   readonly client: UserPoolClient;
+  readonly loginUrl: string;
 
   constructor(scope: Construct, id: string, siteOrigin: string) {
     super(scope, id);
@@ -29,6 +30,7 @@ export class AuthStack extends Stack {
     const domain = this.userPool.addDomain("Login", {
       cognitoDomain: { domainPrefix: `surpriseme-${this.account}` },
     });
+    this.loginUrl = domain.baseUrl();
 
     new CfnOutput(this, "CognitoAuthority", {
       value: this.userPool.userPoolProviderUrl,
@@ -36,6 +38,6 @@ export class AuthStack extends Stack {
     new CfnOutput(this, "CognitoClientId", {
       value: this.client.userPoolClientId,
     });
-    new CfnOutput(this, "CognitoDomain", { value: domain.baseUrl() });
+    new CfnOutput(this, "CognitoDomain", { value: this.loginUrl });
   }
 }

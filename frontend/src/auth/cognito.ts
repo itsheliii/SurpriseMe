@@ -1,8 +1,7 @@
 import { UserManager, WebStorageStateStore } from "oidc-client-ts";
+import { cognitoConfig } from "./runtime-config";
 
-const authority = import.meta.env.VITE_COGNITO_AUTHORITY;
-const clientId = import.meta.env.VITE_COGNITO_CLIENT_ID;
-const domain = import.meta.env.VITE_COGNITO_DOMAIN;
+const { authority, clientId, domain } = cognitoConfig;
 const redirectUri = `${window.location.origin}/auth/callback`;
 
 // The library manages PKCE, OAuth state, token exchange, and OIDC validation.
@@ -48,6 +47,7 @@ export function getSession() {
 }
 
 export async function signOut() {
+  if (!domain || !clientId) throw new Error("Sign-in isn't configured yet. Please try again later.");
   await requireManager().removeUser();
   const url = new URL("/logout", domain);
   url.searchParams.set("client_id", clientId);

@@ -6,6 +6,8 @@ import type { Construct } from "constructs";
 
 export class WebsiteStack extends Stack {
   readonly siteUrl: string;
+  readonly bucket: Bucket;
+  readonly distribution: Distribution;
 
   constructor(scope: Construct, id: string) {
     super(scope, id);
@@ -30,6 +32,8 @@ export class WebsiteStack extends Stack {
       })),
     });
 
+    this.bucket = bucket;
+    this.distribution = distribution;
     this.siteUrl = `https://${distribution.distributionDomainName}`;
     new CfnOutput(this, "SiteUrl", { value: this.siteUrl });
     new CfnOutput(this, "SiteBucket", { value: bucket.bucketName });
