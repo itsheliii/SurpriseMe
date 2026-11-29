@@ -17,6 +17,7 @@
         "cdk": "cd infrastructure && cdk"
     },
     "devDependencies": {
+        "@types/node": "^24.19.4",
         "aws-cdk": "^2.1149.0",
         "aws-cdk-lib": "^2.278.0",
         "constructs": "^10.8.1",

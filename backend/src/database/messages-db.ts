@@ -7,7 +7,7 @@ import { db, getTableName } from "./client";
 
 // Remove the databasr key fields so the rest of the app  sees a clean Message
 function toMessage(item: Record<string, unknown>): Message {
-    const {pk, sk, ...message} = item;
+    const {PK, SK, ...message} = item;
     return message as unknown as Message;
 }
 

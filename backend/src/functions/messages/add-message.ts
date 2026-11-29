@@ -13,6 +13,7 @@ import { badRequest, json, notFound, toResponse } from "../../utils/errors";
 import { parseSurpriseId } from "../../utils/ids";
 import { logger } from "../../utils/logger";
 import { parseJsonBody } from "../../utils/request";
+import { isDelivered } from "../../utils/time-gate";
 
 export async function handler(
     event: APIGatewayProxyEventV2WithJWTAuthorizer
@@ -29,8 +30,8 @@ export async function handler(
         }
 
         // 3. No new messages once it is delivered or cancelled
-        if (surprise.status === "delivered" || surprise.status === "cancelled") {
-            throw badRequest(`A ${surprise.status} surprise can't get new messages `);
+        if (surprise.status === "delivered" || surprise.status === "cancelled" || isDelivered(surprise.deliverAt)) {
+            throw badRequest(`It's too late to add a message to this surprise can't get new messages `);
         }
 
         // 4. Validate the body with the shared rules
