@@ -1,3 +1,27 @@
+## Local development
+
+Use Node.js 22.12+ (22.x), 24.x, or 26+ to match the test tooling's supported versions.
+From the project root:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://localhost:5173. Vite reloads the page when you edit `frontend/src/`.
+The starter page uses shared event types and does not require a backend.
+Authentication and API integration are not connected yet.
+
+```sh
+npm run typecheck
+npm test
+npm run build
+npm run preview --workspace frontend
+```
+
+The frontend production output is `frontend/dist/`. The preview command serves
+that build locally
+
 ## Project structure
 
 Each top-level folder has ONE job. Code you write goes inside each folder's `src/`
@@ -52,4 +76,26 @@ surpriseme/
 ├── docs/                 # aws-services.md, API list, architecture diagram
 └── .github/workflows/    # Automatic tests and deployment
 
+```
+
+## Deploy the hosted app
+
+Before the first deployment in each AWS
+account and region, run `npm run cdk -- bootstrap` once.
+
+```bash
+npm run cdk -- deploy --all -c website=true
+```
+
+### Open the website
+
+After all stacks finish deploying, go to **CloudFormation → Stacks → SurpriseMeWebsite → Outputs** in the same AWS account and region. Open the **`SiteUrl`** value in your browser.
+
+You can also print the URL from CloudShell:
+
+```bash
+aws cloudformation describe-stacks \
+  --stack-name SurpriseMeWebsite \
+  --query "Stacks[0].Outputs[?OutputKey=='SiteUrl'].OutputValue | [0]" \
+  --output text
 ```
