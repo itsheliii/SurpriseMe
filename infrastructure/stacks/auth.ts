@@ -15,7 +15,7 @@ export class AuthStack extends Stack {
       userPoolName: "surpriseme-users",
       signInAliases: { email: true },
       selfSignUpEnabled: true,
-      removalPolicy: RemovalPolicy.RETAIN,
+      removalPolicy: RemovalPolicy.DESTROY,
     });
     this.client = this.userPool.addClient("BrowserClient", {
       generateSecret: false,
@@ -23,8 +23,14 @@ export class AuthStack extends Stack {
       oAuth: {
         flows: { authorizationCodeGrant: true },
         scopes: [OAuthScope.OPENID, OAuthScope.EMAIL, OAuthScope.PROFILE],
-        callbackUrls: [`${siteOrigin}/auth/callback`],
-        logoutUrls: [`${siteOrigin}/`],
+        callbackUrls: [...new Set([
+            `${siteOrigin}/auth/callback`,
+            "http://localhost:5173/auth/callback",
+        ])],
+        logoutUrls: [...new Set([
+            `${siteOrigin}/`,
+            "http://localhost:5173/",
+        ])],
       },
     });
     const domain = this.userPool.addDomain("Login", {

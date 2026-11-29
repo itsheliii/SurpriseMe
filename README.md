@@ -80,6 +80,9 @@ surpriseme/
 
 ## Deploy the hosted app
 
+Before the first deployment in each AWS
+account and region, run `npm run cdk -- bootstrap` once.
+
 ```bash
 npm run cdk -- deploy --all -c website=true
 ```

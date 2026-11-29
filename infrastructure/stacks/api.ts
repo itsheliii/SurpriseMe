@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { CfnOutput, Stack } from "aws-cdk-lib";
-import { CorsHttpMethod, HttpApi, HttpMethod } from "aws-cdk-lib/aws-apigatewayv2";
+import { CfnStage, CorsHttpMethod, HttpApi, HttpMethod } from "aws-cdk-lib/aws-apigatewayv2";
 import { HttpUserPoolAuthorizer } from "aws-cdk-lib/aws-apigatewayv2-authorizers";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import type { ITable } from "aws-cdk-lib/aws-dynamodb";
@@ -76,7 +76,7 @@ export class ApiStack extends Stack {
     });
     const api = new HttpApi(this, "Api", {
       corsPreflight: {
-        allowOrigins: [siteOrigin],
+        allowOrigins: [...new Set([siteOrigin, "http://localhost:5173"])],
         allowHeaders: ["Authorization", "Content-Type"],
         allowMethods: [
           CorsHttpMethod.GET,
@@ -86,6 +86,12 @@ export class ApiStack extends Stack {
         ],
       },
     });
+
+    const stage = api.defaultStage!.node.defaultChild as CfnStage;
+        stage.defaultRouteSettings = {
+        throttlingRateLimit: 15,
+        throttlingBurstLimit: 30,
+    };
 
     for (const route of routes) {
       const handler = new NodejsFunction(this, route.id, {
