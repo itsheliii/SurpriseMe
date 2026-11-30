@@ -1,12 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { loadCognitoConfig } from "./auth/runtime-config";
+import { loadAppConfig } from "./auth/runtime-config";
 import "./styles/theme.css";
 
 const root = createRoot(document.getElementById("root")!);
 
 async function start() {
-  if (import.meta.env.MODE === "cdk") await loadCognitoConfig();
+  if (import.meta.env.MODE === "cdk") await loadAppConfig();
   const { default: App } = await import("./App");
   root.render(<StrictMode><App /></StrictMode>);
 }

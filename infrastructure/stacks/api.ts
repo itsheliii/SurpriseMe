@@ -62,6 +62,7 @@ const routes = [
 ];
 
 export class ApiStack extends Stack {
+  readonly apiUrl: string;
   constructor(
     scope: Construct,
     id: string,
@@ -115,6 +116,7 @@ export class ApiStack extends Stack {
       });
     }
 
+    this.apiUrl = api.apiEndpoint;
     new CfnOutput(this, "ApiUrl", { value: api.apiEndpoint });
   }
 }

@@ -1,3 +1,4 @@
+import SignOutButton from "../auth/SignOutButton";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { ALLOWED_IMAGE_TYPES, EVENT_TYPES, REVEAL_STYLES, LIMITS, createSurpriseSchema } from "@surpriseme/shared";
 import { getLocalDraft, saveLocalDraft } from "../api/local-drafts";
@@ -84,8 +85,9 @@ export default function CreateSurprise() {
 
   return <div className="dashboard">
     <header className="dashboard-header">
-      <a className="brand dashboard-brand" href="/" aria-label="SurpriseMe home"><span className="brand-icon" aria-hidden="true">✦</span>SurpriseMe</a>
+      <a className="brand dashboard-brand" href="/dashboard" aria-label="SurpriseMe dashboard"><span className="brand-icon" aria-hidden="true">✦</span>SurpriseMe</a>
       <a className="home-link" href="/dashboard">Back to dashboard</a>
+      <SignOutButton />
     </header>
     <main className="dashboard-main creation-main">
       <h1>{draftId ? "Edit surprise" : "Create a surprise"}</h1>

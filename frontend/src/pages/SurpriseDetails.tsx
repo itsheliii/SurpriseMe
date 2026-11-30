@@ -1,3 +1,4 @@
+import SignOutButton from "../auth/SignOutButton";
 import { useEffect, useState } from "react";
 import { getLocalDraft, type LocalDraft } from "../api/local-drafts";
 import "../styles/dashboard.css";
@@ -48,10 +49,11 @@ export default function SurpriseDetails({ id }: { id: string }) {
   return (
     <div className="dashboard">
       <header className="dashboard-header">
-        <a className="brand dashboard-brand" href="/" aria-label="SurpriseMe home">
+        <a className="brand dashboard-brand" href="/dashboard" aria-label="SurpriseMe dashboard">
           <span className="brand-icon" aria-hidden="true">✦</span>SurpriseMe
         </a>
         <a className="home-link" href="/dashboard">Back to dashboard</a>
+        <SignOutButton />
       </header>
       <main className="dashboard-main detail-main" aria-busy={loading}>
         {loading ? <p role="status">Loading surprise…</p> : error ? <>

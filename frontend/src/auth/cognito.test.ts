@@ -24,7 +24,8 @@ beforeEach(() => {
   vi.stubEnv("VITE_COGNITO_DOMAIN", "https://login.example");
   vi.stubGlobal("window", {
     location: { origin: "http://localhost:5173", pathname: "/", assign: vi.fn() },
-    sessionStorage: {},
+    sessionStorage: { setItem: vi.fn(), getItem: vi.fn(), removeItem: vi.fn() },
+    dispatchEvent: vi.fn(),
     history: { replaceState: vi.fn() },
   });
   vi.stubGlobal("document", { title: "SurpriseMe" });
@@ -60,5 +61,34 @@ describe("hosted sign-in", () => {
     const auth = await import("./cognito");
     await expect(auth.getSession()).rejects.toThrow("Invalid state");
     expect(window.history.replaceState).toHaveBeenCalled();
+  });
+});
+
+
+describe("session freshness and navigation", () => {
+  it("reads the current session again instead of caching a signed-in user", async () => {
+    mocks.getUser.mockResolvedValueOnce({ expired: false, access_token: "current" }).mockResolvedValueOnce({ expired: true });
+    const auth = await import("./cognito");
+    expect(await auth.getAccessToken()).toBe("current");
+    await expect(auth.getAccessToken()).rejects.toThrow("session has expired");
+    expect(mocks.removeUser).toHaveBeenCalledOnce();
+    expect(window.dispatchEvent).toHaveBeenCalled();
+  });
+
+  it("clears the session on sign-out and uses Cognito's logout URL", async () => {
+    const auth = await import("./cognito");
+    await auth.signOut();
+    expect(mocks.removeUser).toHaveBeenCalledOnce();
+    const url = new URL(vi.mocked(window.location.assign).mock.calls[0][0] as string);
+    expect(url.origin).toBe("https://login.example");
+    expect(url.searchParams.get("logout_uri")).toBe("http://localhost:5173/");
+  });
+
+  it("only accepts local creator destinations after login", async () => {
+    const { safeReturnTo } = await import("./cognito");
+    expect(safeReturnTo("/surprises/new?draft=abc")).toBe("/surprises/new?draft=abc");
+    for (const value of ["https://evil.example", "//evil.example", "/auth/callback", "/contribute/token", "/surprises/abc#fragment"]) {
+      expect(safeReturnTo(value)).toBe("/dashboard");
+    }
   });
 });

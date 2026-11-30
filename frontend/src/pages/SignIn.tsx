@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
-import type { User } from "oidc-client-ts";
-import { getSession, signIn, signOut } from "../auth/cognito";
+import { consumeReturnTo, getSession, signIn } from "../auth/cognito";
 
 export default function SignIn() {
-  const [user, setUser] = useState<User | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
     getSession().then((session) => {
-      if (active) setUser(session);
+      if (active && session) window.location.replace(consumeReturnTo());
     }).catch(() => {
       if (active) setError("We couldn't complete sign-in. Please try again.");
     }).finally(() => {
@@ -31,17 +29,6 @@ export default function SignIn() {
     }
   }
 
-  async function handleSignOut() {
-    setError("");
-    setBusy(true);
-    try {
-      await signOut();
-    } catch {
-      setUser(null);
-      setError("We couldn't complete sign-out. Please try again.");
-      setBusy(false);
-    }
-  }
 
   return (
     <main className="auth-layout">
@@ -50,14 +37,12 @@ export default function SignIn() {
         SurpriseMe
       </header>
       <section className="sign-in-card" aria-labelledby="sign-in-title" aria-busy={busy}>
-        <h1 id="sign-in-title">{user ? "You're signed in." : "Welcome back."}</h1>
-        <p className="intro">{user
-          ? "Your account is connected."
-          : "Sign in to your account to continue."}</p>
+        <h1 id="sign-in-title">Welcome back.</h1>
+        <p className="intro">Sign in to your account to continue.</p>
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="sign-in-button" type="button" disabled={busy}
-          onClick={user ? handleSignOut : handleSignIn}>
-          {busy ? "Please wait…" : user ? "Sign out" : "Sign in"}
+          onClick={handleSignIn}>
+          {busy ? "Please wait…" : "Sign in"}
           {!busy && <span aria-hidden="true">→</span>}
         </button>
       </section>

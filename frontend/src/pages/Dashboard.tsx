@@ -1,3 +1,4 @@
+import SignOutButton from "../auth/SignOutButton";
 import { useEffect, useState } from "react";
 import { listLocalDrafts, type LocalDraft } from "../api/local-drafts";
 import "../styles/dashboard.css";
@@ -19,10 +20,10 @@ export default function Dashboard() {
   return (
     <div className="dashboard">
       <header className="dashboard-header">
-        <a className="brand dashboard-brand" href="/" aria-label="SurpriseMe home">
+        <a className="brand dashboard-brand" href="/dashboard" aria-label="SurpriseMe dashboard">
           <span className="brand-icon" aria-hidden="true">✦</span>SurpriseMe
         </a>
-        <a className="home-link" href="/">Back to home</a>
+        <SignOutButton />
       </header>
       <main className="dashboard-main">
         <div className="dashboard-heading">
