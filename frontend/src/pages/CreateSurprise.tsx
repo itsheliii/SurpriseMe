@@ -89,12 +89,13 @@ export default function CreateSurprise() {
           <p className="field-help" id="time-help">In your local time zone ({Intl.DateTimeFormat().resolvedOptions().timeZone}).</p>
         </fieldset>
         <fieldset disabled>
-          <legend>Message</legend>
-          <p className="field-help">Message saving is coming soon.</p>
+          <legend>Message & photos</legend>
+          <p className="field-help">Message saving and photo uploads are not available yet. You can save the surprise details now; content support is coming next.</p>
           <label htmlFor="message">Your message</label>
           <textarea id="message" rows={4} placeholder="Message saving coming soon" />
+          <label htmlFor="photos">Photos</label>
+          <input id="photos" className="photo-input" type="file" disabled />
         </fieldset>
-        <p>After creating your surprise, you can add a photo on its details page.</p>
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="creation-actions"><a className="home-link" href="/dashboard">Cancel</a><button type="submit" className="create-button" disabled={loading || busy || loadFailed}>{loading ? "Loading…" : busy ? "Saving…" : draftId ? "Save changes" : "Create surprise"}</button></div>
       </form>
