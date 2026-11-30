@@ -1,6 +1,8 @@
 import SignOutButton from "../auth/SignOutButton";
-import { useEffect, useState } from "react";
-import type { Surprise } from "@surpriseme/shared";
+import { useEffect, useState,  type ChangeEvent } from "react";
+import { ALLOWED_IMAGE_TYPES, type Surprise } from "@surpriseme/shared";
+import { uploadPhoto } from "../api/photos";
+import { validatePhotos } from "./creation-validation";
 import { ApiError } from "../api/client";
 import { getSurprise, cancelSurprise, createShareLink, requestError } from "../api/surprises";
 import "../styles/dashboard.css";
@@ -12,6 +14,8 @@ function formatDate(value: string) {
 
 export default function SurpriseDetails({ id }: { id: string }) {
   const [surprise, setSurprise] = useState<Surprise | null>(null);
+  const [photoError, setPhotoError] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
@@ -24,6 +28,7 @@ export default function SurpriseDetails({ id }: { id: string }) {
 
   useEffect(() => {
     let active = true;
+    setPhotoError("");
     setLoading(true); setError(""); setSurprise(null);
     setLink(""); setActionError(""); setConfirmCancel(false); setConfirmLink(false);
     getSurprise(id).then((result) => { if (active) setSurprise(result); })
@@ -32,6 +37,26 @@ export default function SurpriseDetails({ id }: { id: string }) {
       }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [id, attempt]);
+
+  async function addPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+
+    const validationError = validatePhotos([file], 0);
+    setPhotoError(validationError ?? "");
+    if (validationError) return;
+
+    setUploading(true);
+    try {
+      const photo = await uploadPhoto(id, file);
+      setSurprise(current => current?.id === id ? { ...current, photo } : current);
+    } catch (error) {
+      setPhotoError(requestError(error));
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function generateLink() {
     setBusy(true); setActionError(""); setCopied(false);
@@ -53,6 +78,8 @@ export default function SurpriseDetails({ id }: { id: string }) {
     catch { setActionError("Copy wasn't available. Select the link and copy it manually."); }
   }
   const editable = surprise && surprise.status !== "delivered" && surprise.status !== "cancelled";
+
+  const canUpload = editable && !surprise.photo && Date.parse(surprise.deliverAt) > Date.now();
 
   return <div className="dashboard">
     <header className="dashboard-header">
@@ -81,7 +108,35 @@ export default function SurpriseDetails({ id }: { id: string }) {
             <div><dt>Last saved</dt><dd><time dateTime={surprise.updatedAt}>{formatDate(surprise.updatedAt)}</time></dd></div>
           </dl>
         </section>
-        <section className="detail-panel"><h2>Message & photos</h2><p className="detail-empty">Message saving and photo uploads are not connected yet.</p></section>
+        <section className="detail-panel" aria-labelledby="content-title">
+          <h2 id="content-title">Message &amp; photos</h2>
+          <p className="detail-empty">Message saving is coming soon.</p>
+
+          {surprise.photo ? (
+            <p>
+              Photo attached ({surprise.photo.contentType},{" "}
+              {Math.ceil(surprise.photo.sizeBytes / 1024)} KB).
+            </p>
+          ) : (
+            <p className="detail-empty">No photo attached.</p>
+          )}
+
+          {canUpload && (
+            <>
+              <label htmlFor="surprise-photo">Add a photo</label>
+              <input
+                id="surprise-photo"
+                type="file"
+                accept={ALLOWED_IMAGE_TYPES.join(",")}
+                disabled={uploading || busy}
+                onChange={addPhoto}
+              />
+            </>
+          )}
+
+          {uploading && <p role="status">Uploading photo…</p>}
+          {photoError && <p className="form-error" role="alert">{photoError}</p>}
+        </section>        
         <section className="detail-panel" aria-labelledby="delivery-title">
           <h2 id="delivery-title">Delivery & sharing</h2>
           <p className="detail-empty">Automatic email delivery is not connected yet. The recipient page is still being built.</p>
