@@ -113,7 +113,7 @@ export default function CreateSurprise() {
           <label htmlFor="message">Your message</label>
           <textarea disabled id="message" rows={4} placeholder="Message saving coming soon" />
           <label htmlFor="photos">Photos</label>
-          <input id="photos" className="photo-input" type="file" accept={ALLOWED_IMAGE_TYPES.join(",")} onChange={(event) => {setSelectedPhoto(event.currentTarget.files?[0] ?? null); setError("");}} />
+          <input id="photos" className="photo-input" type="file" accept={ALLOWED_IMAGE_TYPES.join(",")} onChange={(event) => {setSelectedPhoto(event.currentTarget.files?.[0] ?? null); setError("");}} />
         </fieldset>
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="creation-actions"><a className="home-link" href="/dashboard">Cancel</a><button type="submit" className="create-button" disabled={loading || busy || loadFailed}>{loading ? "Loading…" : busy ? "Saving…" : draftId ? "Save changes" : "Create surprise"}</button></div>
