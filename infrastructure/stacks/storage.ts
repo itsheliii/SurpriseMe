@@ -20,7 +20,7 @@ export class StorageStack extends Stack {
       cors: [{
         allowedOrigins: [...new Set([siteOrigin, "http://localhost:5173"])],
         allowedMethods: [HttpMethods.PUT],
-        allowedHeaders: ["Content-Type"],
+        allowedHeaders: ["Content-Type", "If-None-Match"],
       }],
       removalPolicy: RemovalPolicy.DESTROY,
       autoDeleteObjects: true,

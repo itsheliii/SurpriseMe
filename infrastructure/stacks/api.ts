@@ -53,6 +53,21 @@ const routes = [
     writes: true,
   },
   {
+    id: "RequestPhotoUpload",
+    file: "media/upload-photo",
+    method: HttpMethod.POST,
+    path: "/surprises/{id}/photos/upload-url",
+    photoAccess: "upload",
+  },
+  {
+    id: "ConfirmPhotoUpload",
+    file: "media/upload-photo",
+    method: HttpMethod.POST,
+    path: "/surprises/{id}/photos/confirm",
+    photoAccess: "confirm",
+    writes: true,
+  },
+  {
     id: "OpenSurprise",
     file: "open/open-surprise",
     method: HttpMethod.GET,
@@ -69,6 +84,7 @@ export class ApiStack extends Stack {
     auth: AuthStack,
     table: ITable,
     siteOrigin: string,
+    photoBucket: IBucket,
   ) {
     super(scope, id);
 
@@ -106,6 +122,15 @@ export class ApiStack extends Stack {
       table.grantReadData(handler);
       if (route.writes) {
         table.grantWriteData(handler);
+      }
+
+      if (route.photoAccess) {
+        handler.addEnvironment("PHOTO_BUCKET_NAME", photoBucket.bucketName);
+        if (route.photoAccess === "upload") {
+          photoBucket.grantPut(handler, "surprises/*");
+        } else {
+          photoBucket.grantRead(handler, "surprises/*");
+        }
       }
 
       api.addRoutes({
