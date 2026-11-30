@@ -27,7 +27,7 @@ export async function handler(
 
         // 3. Delivered or cancelled surprises are locked
         if (surprise.status === "delivered" || surprise.status === "cancelled") {
-            return badRequest(`A ${surprise.status} surprise can't be edited`);
+            throw badRequest(`A ${surprise.status} surprise can't be edited`);
         }
 
         // 4. Read and validate the changes (never trust the frontend)
@@ -43,7 +43,7 @@ export async function handler(
         }
         const changes = parsed.data;
         if(Object.keys(changes).length === 0){
-            return badRequest("Nothing to update");
+            throw badRequest("Nothing to update");
         }
 
         // 5. Save the changes. log the id and which fields changed, never the values.
