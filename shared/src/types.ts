@@ -11,6 +11,12 @@ import type {
   export type RevealStyle = (typeof REVEAL_STYLES)[number];
   export type SurpriseStatus = (typeof SURPRISE_STATUSES)[number];
   
+  export interface PhotoAttachment {
+    id: string;
+    contentType: string;
+    sizeBytes: number;
+  }
+
   export interface Surprise {
     id: string;
     ownerId: string; // Cognito user id
@@ -22,6 +28,7 @@ import type {
     recipientPhone?: string;
     deliverAt: string; // ISO date string, e.g. 2026-12-01T09:00:00Z
     status: SurpriseStatus;
+    photo?: PhotoAttachment;
     createdAt: string;
     updatedAt: string;
   }

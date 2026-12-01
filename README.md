@@ -1,25 +1,25 @@
 ## Local development
 
-### Sign in with Cognito locally
+### Connect to AWS Services Locally
 
-Local sign-in needs an existing SurpriseMeAuth stack running in AWS. You can use one from an existing hosted deployment, or create an independent SurpriseMeAuth stack using the following command (after bootstrapping CDK):
-```
-npm run cdk -- deploy SurpriseMeAuth
-```
-
-Copy the example settings file:
+To test SurpriseMe locally, AWS reesources used in the app need to be configured in settings through your own frontend/.env file, which will be ignored by git. Create the file using the existing example: 
 
 ```bash
 cp frontend/.env.example frontend/.env
 ```
-In AWS CloudFormation, open **SurpriseMeAuth → Outputs**. Copy the three output
-values into `frontend/.env`:
+
+The variable values must be retrieved from an existing AWS deployment of SurpriseMe. See section 'Deploy the hosted app on AWS'.
+
+In AWS CloudFormation, open **SurpriseMeAuth → Outputs**. Copy the three Cognito output
+values into `frontend/.env`. Finally, `VITE_API_BASE_URL` can be found in the stack **SurpriseMeApi → Outputs** as `ApiUrl`.
 
 | CloudFormation output | Variable in `frontend/.env` |
 | --- | --- |
 | `CognitoAuthority` | `VITE_COGNITO_AUTHORITY` |
 | `CognitoClientId` | `VITE_COGNITO_CLIENT_ID` |
 | `CognitoDomain` | `VITE_COGNITO_DOMAIN` |
+| `VITE_API_BASE_URL` | `ApiUrl` |
+
 
 Use Node.js 22.12+ (22.x), 24.x, or 26+ to match the test tooling's supported versions.
 From the project root:

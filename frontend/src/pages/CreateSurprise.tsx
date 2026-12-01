@@ -1,6 +1,8 @@
 import SignOutButton from "../auth/SignOutButton";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { EVENT_TYPES, REVEAL_STYLES, LIMITS, createSurpriseSchema } from "@surpriseme/shared";
+import { ALLOWED_IMAGE_TYPES, EVENT_TYPES, REVEAL_STYLES, LIMITS, createSurpriseSchema } from "@surpriseme/shared";
+import { uploadPhoto } from "../api/photos";
+import { validatePhotos } from "./creation-validation";
 import { getSurprise, createSurprise, updateSurprise, requestError } from "../api/surprises";
 import "../styles/dashboard.css";
 import "../styles/create-surprise.css";
@@ -13,6 +15,9 @@ export default function CreateSurprise() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(Boolean(draftId));
   const [loadFailed, setLoadFailed] = useState(false);
+  const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
+  const [hasAttachedPhoto, setHasAttachedPhoto] = useState(false);
+  const [savedId, setSavedId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!draftId) return;
@@ -25,6 +30,7 @@ export default function CreateSurprise() {
       const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
       setDetails({ title: draft.title, recipientName: draft.recipientName, recipientEmail: draft.recipientEmail ?? "", eventType: draft.eventType, revealStyle: draft.revealStyle, deliverAt: localDate });
       setOriginalEmail(draft.recipientEmail ?? "");
+      setHasAttachedPhoto(Boolean(draft.photo));
     }).catch((error) => {
       if (active) { setError(requestError(error)); setLoadFailed(true); }
     }).finally(() => { if (active) setLoading(false); });
@@ -48,13 +54,28 @@ export default function CreateSurprise() {
     if (draftId && originalEmail && !details.recipientEmail.trim()) {
       setError("Removing an existing recipient email is not supported yet. Enter an email address."); return;
     }
+    if (selectedPhoto) {
+      const photoError = validatePhotos([selectedPhoto], 0);
+      if (photoError) {
+        setError(photoError);
+        return;
+      }
+    }
     setBusy(true);
     try {
-      const saved = draftId
-        ? await updateSurprise(draftId, parsed.data)
+      const existingId = draftId ?? savedId;
+      const saved = existingId
+        ? await updateSurprise(existingId, parsed.data)
         : await createSurprise(parsed.data);
-      const id = saved.id;
-      window.location.assign(`/surprises/${encodeURIComponent(id)}`);
+
+      setSavedId(saved.id);
+      setOriginalEmail(saved.recipientEmail ?? "");
+
+      if (selectedPhoto) {
+        await uploadPhoto(saved.id, selectedPhoto);
+      }
+
+      window.location.assign(`/surprises/${encodeURIComponent(saved.id)}`);
     } catch (error) {
       setError(requestError(error));
       setBusy(false);
@@ -88,13 +109,13 @@ export default function CreateSurprise() {
           <input id="deliverAt" name="deliverAt" type="datetime-local" value={details.deliverAt} onChange={change} required aria-describedby="time-help" />
           <p className="field-help" id="time-help">In your local time zone ({Intl.DateTimeFormat().resolvedOptions().timeZone}).</p>
         </fieldset>
-        <fieldset disabled>
+        <fieldset disabled={loading || busy || loadFailed}>
           <legend>Message & photos</legend>
-          <p className="field-help">Message saving and photo uploads are not available yet. You can save the surprise details now; content support is coming next.</p>
+          <p className="field-help">Message saving is coming soon. Your photo uploads when you save.</p>
           <label htmlFor="message">Your message</label>
-          <textarea id="message" rows={4} placeholder="Message saving coming soon" />
+          <textarea disabled id="message" rows={4} placeholder="Message saving coming soon" />
           <label htmlFor="photos">Photos</label>
-          <input id="photos" className="photo-input" type="file" disabled />
+          {hasAttachedPhoto ? (<p className="field-help">Photo already attached.</p>) : (<input id="photos" className="photo-input" type="file" accept={ALLOWED_IMAGE_TYPES.join(",")} onChange={(event) => {setSelectedPhoto(event.currentTarget.files?.[0] ?? null); setError("");}} />)}
         </fieldset>
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="creation-actions"><a className="home-link" href="/dashboard">Cancel</a><button type="submit" className="create-button" disabled={loading || busy || loadFailed}>{loading ? "Loading…" : busy ? "Saving…" : draftId ? "Save changes" : "Create surprise"}</button></div>

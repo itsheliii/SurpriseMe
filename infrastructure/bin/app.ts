@@ -2,6 +2,7 @@ import { App } from "aws-cdk-lib";
 import { ApiStack } from "../stacks/api";
 import { AuthStack } from "../stacks/auth";
 import { DatabaseStack } from "../stacks/database";
+import { StorageStack } from "../stacks/storage";
 import { WebsiteStack } from "../stacks/website";
 import { WebsiteContentStack } from "../stacks/website-content";
 
@@ -15,7 +16,9 @@ const siteOrigin = website?.siteUrl ?? new URL(
 
 const auth = new AuthStack(app, "SurpriseMeAuth", siteOrigin);
 const database = new DatabaseStack(app, "SurpriseMeDatabase");
-const api = new ApiStack(app, "SurpriseMeApi", auth, database.table, siteOrigin);
+const storage = new StorageStack(app, "SurpriseMeStorage", siteOrigin);
+
+const api = new ApiStack(app, "SurpriseMeApi", auth, database.table, siteOrigin, storage.photoBucket);
 if (website) {
   new WebsiteContentStack(app, "SurpriseMeWebsiteContent", website, auth, api.apiUrl);
 }

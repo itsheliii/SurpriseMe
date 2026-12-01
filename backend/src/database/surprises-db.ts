@@ -1,7 +1,8 @@
 // The ONLY place that reads/writes surprise items in DynamoDB.
 // Knows nothing about HTTP, emails, or login.
 import {GetCommand, PutCommand, QueryCommand, UpdateCommand} from "@aws-sdk/lib-dynamodb";
-import type { Surprise, SurpriseStatus, UpdateSurpriseInput} from "@surpriseme/shared";
+import type { PhotoAttachment, Surprise, SurpriseStatus, UpdateSurpriseInput} from "@surpriseme/shared";
+import { badRequest } from "../utils/errors";
 import { db, getTableName } from "./client";
 
 
@@ -9,7 +10,7 @@ import { db, getTableName } from "./client";
 // This removes them so the rest of the app only sees a clean Surprise.
 // The token hash must NEVER leave the database layer.
 function toSurprise(item: Record<string, unknown>): Surprise {
-  const { PK, SK , GSI1PK, GSI1SK, GSI2PK, GSI2SK, shareTokenHash, ...surprise } = item; 
+  const { PK, SK , GSI1PK, GSI1SK, GSI2PK, GSI2SK, shareTokenHash, photoKey, ...surprise } = item; 
   return surprise as unknown as Surprise;
 }
 
@@ -142,4 +143,40 @@ export async function setSurpriseStatus(id: string, status: SurpriseStatus): Pro
   );
 }
 
+export async function saveSurprisePhoto(
+  surprise: Surprise,
+  photo: PhotoAttachment,
+  key: string,
+): Promise<void> {
+  try {
+    await db.send(
+      new UpdateCommand({
+        TableName: getTableName(),
+        Key: { PK: `SURPRISE#${surprise.id}`, SK: "META" },
+        UpdateExpression: "SET photo = :photo, photoKey = :key, updatedAt = :now",
+        ConditionExpression:
+          "ownerId = :owner AND deliverAt = :deliverAt AND #status = :status AND attribute_not_exists(photo)",
+        ExpressionAttributeNames: { "#status": "status" },
+        ExpressionAttributeValues: {
+          ":owner": surprise.ownerId,
+          ":deliverAt": surprise.deliverAt,
+          ":status": surprise.status,
+          ":photo": photo,
+          ":key": key,
+          ":now": new Date().toISOString(),
+        },
+      }),
+    );
+  } catch (error) {
+    if (!(error instanceof Error) || error.name !== "ConditionalCheckFailedException") {
+      throw error;
+    }
 
+    const latest = await getSurprise(surprise.id);
+    if (latest?.ownerId === surprise.ownerId && latest.photo?.id === photo.id) {
+      return;
+    }
+
+    throw badRequest("The surprise changed before the photo could be saved. Reload and try again.");
+  }
+}
