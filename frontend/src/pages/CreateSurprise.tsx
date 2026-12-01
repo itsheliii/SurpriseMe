@@ -16,6 +16,7 @@ export default function CreateSurprise() {
   const [loading, setLoading] = useState(Boolean(draftId));
   const [loadFailed, setLoadFailed] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
+  const [hasAttachedPhoto, setHasAttachedPhoto] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -29,6 +30,7 @@ export default function CreateSurprise() {
       const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
       setDetails({ title: draft.title, recipientName: draft.recipientName, recipientEmail: draft.recipientEmail ?? "", eventType: draft.eventType, revealStyle: draft.revealStyle, deliverAt: localDate });
       setOriginalEmail(draft.recipientEmail ?? "");
+      setHasAttachedPhoto(Boolean(draft.photo));
     }).catch((error) => {
       if (active) { setError(requestError(error)); setLoadFailed(true); }
     }).finally(() => { if (active) setLoading(false); });
@@ -113,7 +115,7 @@ export default function CreateSurprise() {
           <label htmlFor="message">Your message</label>
           <textarea disabled id="message" rows={4} placeholder="Message saving coming soon" />
           <label htmlFor="photos">Photos</label>
-          <input id="photos" className="photo-input" type="file" accept={ALLOWED_IMAGE_TYPES.join(",")} onChange={(event) => {setSelectedPhoto(event.currentTarget.files?.[0] ?? null); setError("");}} />
+          {hasAttachedPhoto ? (<p className="field-help">Photo already attached.</p>) : (<input id="photos" className="photo-input" type="file" accept={ALLOWED_IMAGE_TYPES.join(",")} onChange={(event) => {setSelectedPhoto(event.currentTarget.files?.[0] ?? null); setError("");}} />)}
         </fieldset>
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="creation-actions"><a className="home-link" href="/dashboard">Cancel</a><button type="submit" className="create-button" disabled={loading || busy || loadFailed}>{loading ? "Loading…" : busy ? "Saving…" : draftId ? "Save changes" : "Create surprise"}</button></div>
