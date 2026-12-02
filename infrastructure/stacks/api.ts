@@ -1,12 +1,12 @@
 import { resolve } from "node:path";
-import { CfnOutput, NestedStack } from "aws-cdk-lib";
+import { CfnOutput } from "aws-cdk-lib";
 import { CfnStage, CorsHttpMethod, HttpApi, HttpMethod } from "aws-cdk-lib/aws-apigatewayv2";
 import { HttpUserPoolAuthorizer } from "aws-cdk-lib/aws-apigatewayv2-authorizers";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import type { ITable } from "aws-cdk-lib/aws-dynamodb";
 import { Runtime } from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
-import type { Construct } from "constructs";
+import { Construct } from "constructs";
 import type { AuthStack } from "./auth";
 
 const repo = resolve(__dirname, "../..");
@@ -76,7 +76,7 @@ const routes = [
   },
 ];
 
-export class ApiStack extends NestedStack {
+export class ApiStack extends Construct {
   readonly apiUrl: string;
   constructor(
     scope: Construct,

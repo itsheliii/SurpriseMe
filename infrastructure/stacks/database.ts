@@ -1,8 +1,8 @@
-import { RemovalPolicy, NestedStack } from "aws-cdk-lib";
+import { RemovalPolicy } from "aws-cdk-lib";
 import { AttributeType, BillingMode, Table } from "aws-cdk-lib/aws-dynamodb";
-import type { Construct } from "constructs";
+import { Construct } from "constructs";
 
-export class DatabaseStack extends NestedStack {
+export class DatabaseStack extends Construct {
   readonly table: Table;
 
   constructor(scope: Construct, id: string) {

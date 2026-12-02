@@ -1,10 +1,10 @@
-import { CfnOutput, RemovalPolicy, NestedStack } from "aws-cdk-lib";
+import { CfnOutput, RemovalPolicy } from "aws-cdk-lib";
 import { Distribution, ViewerProtocolPolicy } from "aws-cdk-lib/aws-cloudfront";
 import { S3BucketOrigin } from "aws-cdk-lib/aws-cloudfront-origins";
 import { BlockPublicAccess, Bucket } from "aws-cdk-lib/aws-s3";
-import type { Construct } from "constructs";
+import { Construct } from "constructs";
 
-export class WebsiteStack extends NestedStack {
+export class WebsiteStack extends Construct {
   readonly siteUrl: string;
   readonly bucket: Bucket;
   readonly distribution: Distribution;
