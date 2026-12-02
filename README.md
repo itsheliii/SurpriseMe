@@ -1,5 +1,25 @@
 ## Local development
 
+### Connect to AWS Services Locally
+
+To test SurpriseMe locally, AWS reesources used in the app need to be configured in settings through your own frontend/.env file, which will be ignored by git. Create the file using the existing example: 
+
+```bash
+cp frontend/.env.example frontend/.env
+```
+
+The variable values must be retrieved from an existing AWS deployment of SurpriseMe. See section 'Deploy the hosted app on AWS'.
+
+In AWS CloudFormation, open **SurpriseMeStack → Outputs** and copy the values of the following output keys into their corresponding variables in `frontend/.env`:
+
+| SurpriseMeStack output key | Variable in `frontend/.env` |
+| --- | --- |
+| `CognitoAuthority` | `VITE_COGNITO_AUTHORITY` |
+| `CognitoClientId` | `VITE_COGNITO_CLIENT_ID` |
+| `CognitoDomain` | `VITE_COGNITO_DOMAIN` |
+| `VITE_API_BASE_URL` | `ApiUrl` |
+
+
 Use Node.js 22.12+ (22.x), 24.x, or 26+ to match the test tooling's supported versions.
 From the project root:
 
@@ -21,6 +41,25 @@ npm run preview --workspace frontend
 
 The frontend production output is `frontend/dist/`. The preview command serves
 that build locally
+
+
+## Deploy the hosted app on AWS
+
+Before the first deployment in each AWS
+account and region, run `npm run cdk -- bootstrap` once.
+
+```bash
+npm run cdk -- deploy SurpriseMeStack -c website=true
+```
+
+### Open the website
+
+After all stacks finish deploying, go to **CloudFormation → Stacks → SurpriseMeStack → Outputs** in the same AWS account and region. Open the **`SiteUrl`** value in your browser.
+
+### Clean up resources
+```
+npm run cdk -- destroy SurpriseMeStack -c website=true
+```
 
 ## Project structure
 
@@ -76,26 +115,4 @@ surpriseme/
 ├── docs/                 # aws-services.md, API list, architecture diagram
 └── .github/workflows/    # Automatic tests and deployment
 
-```
-
-## Deploy the hosted app
-
-Before the first deployment in each AWS
-account and region, run `npm run cdk -- bootstrap` once.
-
-```bash
-npm run cdk -- deploy --all -c website=true
-```
-
-### Open the website
-
-After all stacks finish deploying, go to **CloudFormation → Stacks → SurpriseMeWebsite → Outputs** in the same AWS account and region. Open the **`SiteUrl`** value in your browser.
-
-You can also print the URL from CloudShell:
-
-```bash
-aws cloudformation describe-stacks \
-  --stack-name SurpriseMeWebsite \
-  --query "Stacks[0].Outputs[?OutputKey=='SiteUrl'].OutputValue | [0]" \
-  --output text
 ```

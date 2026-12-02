@@ -1,28 +1,33 @@
+import SignOutButton from "../auth/SignOutButton";
 import { useEffect, useState } from "react";
-import { listLocalDrafts, type LocalDraft } from "../api/local-drafts";
+import type { Surprise } from "@surpriseme/shared";
+import { listSurprises, requestError } from "../api/surprises";
 import "../styles/dashboard.css";
 
 export default function Dashboard() {
-  const [allSurprises, setAllSurprises] = useState<LocalDraft[]>([]);
+  const [allSurprises, setAllSurprises] = useState<Surprise[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    setLoading(true);
+    setError("");
     let active = true;
-    listLocalDrafts().then((drafts) => { if (active) setAllSurprises(drafts); })
-      .catch(() => { if (active) setError("Local drafts couldn't be loaded. Browser storage may be unavailable."); })
+    listSurprises().then((drafts) => { if (active) setAllSurprises(drafts); })
+      .catch((error) => { if (active) setError(requestError(error)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
   const [filter, setFilter] = useState("all");
   const surprises = allSurprises.filter((surprise) => filter === "all" || surprise.status === filter);
 
   return (
     <div className="dashboard">
       <header className="dashboard-header">
-        <a className="brand dashboard-brand" href="/" aria-label="SurpriseMe home">
+        <a className="brand dashboard-brand" href="/dashboard" aria-label="SurpriseMe dashboard">
           <span className="brand-icon" aria-hidden="true">✦</span>SurpriseMe
         </a>
-        <a className="home-link" href="/">Back to home</a>
+        <SignOutButton />
       </header>
       <main className="dashboard-main">
         <div className="dashboard-heading">
@@ -32,8 +37,7 @@ export default function Dashboard() {
           </div>
           <a className="create-button" href="/surprises/new">+ New surprise</a>
         </div>
-        <p className="local-draft-note">Local drafts only. Account storage and delivery aren't connected yet.</p>
-        {error && <p className="form-error" role="alert">{error}</p>}
+        {error && <div><p className="form-error" role="alert">{error}</p><button type="button" onClick={() => setAttempt(attempt + 1)}>Retry</button></div>}
         <section className="surprises-panel" aria-label="Surprises">
           <div className="list-toolbar">
             <h2>All surprises <span className="list-count">{allSurprises.length}</span></h2>
@@ -52,7 +56,7 @@ export default function Dashboard() {
             <table>
               <thead><tr><th scope="col">Surprise</th><th scope="col">Recipient</th><th scope="col">Delivery date</th><th scope="col">Status</th></tr></thead>
               <tbody>
-                {surprises.map((surprise) => (
+                {!loading && !error && surprises.map((surprise) => (
                   <tr key={surprise.id}>
                     <th scope="row"><a className="draft-link" href={`/surprises/${encodeURIComponent(surprise.id)}`}>{surprise.title}</a><span className="event-type">{surprise.eventType.replaceAll("-", " ")}</span></th>
                     <td>{surprise.recipientName}</td>
@@ -64,7 +68,7 @@ export default function Dashboard() {
             </table>
           </div>
           {!loading && !error && surprises.length === 0 && <p className="empty-list" role="status">{filter === "all" ? "No surprises yet." : "No surprises with this status."}</p>}
-          {loading && <p className="empty-list" role="status">Loading drafts…</p>}
+          {loading && <p className="empty-list" role="status">Loading surprises…</p>}
         </section>
       </main>
     </div>

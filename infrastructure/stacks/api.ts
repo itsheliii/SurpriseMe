@@ -1,12 +1,12 @@
 import { resolve } from "node:path";
-import { CfnOutput, Stack } from "aws-cdk-lib";
+import { CfnOutput } from "aws-cdk-lib";
 import { CfnStage, CorsHttpMethod, HttpApi, HttpMethod } from "aws-cdk-lib/aws-apigatewayv2";
 import { HttpUserPoolAuthorizer } from "aws-cdk-lib/aws-apigatewayv2-authorizers";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import type { ITable } from "aws-cdk-lib/aws-dynamodb";
 import { Runtime } from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
-import type { Construct } from "constructs";
+import { Construct } from "constructs";
 import type { AuthStack } from "./auth";
 
 const repo = resolve(__dirname, "../..");
@@ -53,6 +53,21 @@ const routes = [
     writes: true,
   },
   {
+    id: "RequestPhotoUpload",
+    file: "media/upload-photo",
+    method: HttpMethod.POST,
+    path: "/surprises/{id}/photos/upload-url",
+    photoAccess: "upload",
+  },
+  {
+    id: "ConfirmPhotoUpload",
+    file: "media/upload-photo",
+    method: HttpMethod.POST,
+    path: "/surprises/{id}/photos/confirm",
+    photoAccess: "confirm",
+    writes: true,
+  },
+  {
     id: "OpenSurprise",
     file: "open/open-surprise",
     method: HttpMethod.GET,
@@ -84,13 +99,15 @@ const routes = [
   },
 ];
 
-export class ApiStack extends Stack {
+export class ApiStack extends Construct {
+  readonly apiUrl: string;
   constructor(
     scope: Construct,
     id: string,
     auth: AuthStack,
     table: ITable,
     siteOrigin: string,
+    photoBucket: IBucket,
   ) {
     super(scope, id);
 
@@ -130,6 +147,15 @@ export class ApiStack extends Stack {
         table.grantWriteData(handler);
       }
 
+      if (route.photoAccess) {
+        handler.addEnvironment("PHOTO_BUCKET_NAME", photoBucket.bucketName);
+        if (route.photoAccess === "upload") {
+          photoBucket.grantPut(handler, "surprises/*");
+        } else {
+          photoBucket.grantRead(handler, "surprises/*");
+        }
+      }
+
       api.addRoutes({
         path: route.path,
         methods: [route.method],
@@ -138,6 +164,7 @@ export class ApiStack extends Stack {
       });
     }
 
+    this.apiUrl = api.apiEndpoint;
     new CfnOutput(this, "ApiUrl", { value: api.apiEndpoint });
   }
 }

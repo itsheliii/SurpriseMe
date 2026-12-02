@@ -12,7 +12,7 @@
         "dev": "npm run dev --workspace frontend",
         "build": "npm run build --workspace shared && npm run build --workspace backend && npm run build --workspace frontend",
         "typecheck": "npm run build --workspace shared && npm run build --workspace backend && npm run typecheck --workspace frontend",
-        "test": "npm run test --workspaces --if-present",
+        "test": "npm run test --workspaces --if-present && node --test infrastructure/branding/handler.test.cjs",
         "lint": "echo \"add eslint later\"",
         "cdk": "cd infrastructure && cdk"
     },

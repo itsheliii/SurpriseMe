@@ -1,11 +1,10 @@
-# Runs on GitHub's computers for every push to main and every pull request:
+# Runs on GitHub's computers for every push and every pull request:
 # installs the project, builds everything and runs all tests.
 # A green check or red cross appears next to the commit / pull request.
 name: Check
 
 on:
   push:
-    branches: [main]
   pull_request:
 
 permissions:

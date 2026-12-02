@@ -1,4 +1,4 @@
-.dashboard-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px max(24px, calc((100% - 1080px) / 2)); background: white; border-bottom: 1px solid #e7e1ef; }
+.dashboard-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 22px max(24px, calc((100% - 1080px) / 2)); background: white; border-bottom: 1px solid #e7e1ef; }
 .dashboard-brand { font-size: 1.6rem; text-decoration: none; color: inherit; }
 .home-link { color: #654395; font-size: 0.875rem; text-underline-offset: 4px; }
 .dashboard-main { max-width: 1128px; margin: 0 auto; padding: 52px 24px; }
