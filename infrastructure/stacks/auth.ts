@@ -6,9 +6,9 @@ import type { UserPoolClient } from "aws-cdk-lib/aws-cognito";
 import { PolicyStatement } from "aws-cdk-lib/aws-iam";
 import { Code, Function, Runtime } from "aws-cdk-lib/aws-lambda";
 import { Provider } from "aws-cdk-lib/custom-resources";
-import type { Construct } from "constructs";
+import { Construct } from "constructs";
 
-export class AuthStack extends Stack {
+export class AuthStack extends Construct {
   readonly userPool: UserPool;
   readonly client: UserPoolClient;
   readonly loginUrl: string;
@@ -40,7 +40,7 @@ export class AuthStack extends Stack {
     });
     const domain = this.userPool.addDomain("Login", {
       managedLoginVersion: ManagedLoginVersion.CLASSIC_HOSTED_UI,
-      cognitoDomain: { domainPrefix: `surpriseme-${this.account}` },
+      cognitoDomain: { domainPrefix: `surpriseme-${Stack.of(this).account}` },
     });
     this.loginUrl = domain.baseUrl();
 
