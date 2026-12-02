@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { CfnOutput, Stack } from "aws-cdk-lib";
+import { CfnOutput, NestedStack } from "aws-cdk-lib";
 import { CfnStage, CorsHttpMethod, HttpApi, HttpMethod } from "aws-cdk-lib/aws-apigatewayv2";
 import { HttpUserPoolAuthorizer } from "aws-cdk-lib/aws-apigatewayv2-authorizers";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
@@ -76,7 +76,7 @@ const routes = [
   },
 ];
 
-export class ApiStack extends Stack {
+export class ApiStack extends NestedStack {
   readonly apiUrl: string;
   constructor(
     scope: Construct,

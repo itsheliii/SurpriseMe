@@ -1,4 +1,4 @@
-import { CfnOutput, RemovalPolicy, Stack } from "aws-cdk-lib";
+import { CfnOutput, RemovalPolicy, NestedStack } from "aws-cdk-lib";
 import {
   BlockPublicAccess,
   Bucket,
@@ -7,7 +7,7 @@ import {
 } from "aws-cdk-lib/aws-s3";
 import type { Construct } from "constructs";
 
-export class StorageStack extends Stack {
+export class StorageStack extends NestedStack {
   readonly photoBucket: Bucket;
 
   constructor(scope: Construct, id: string, siteOrigin: string) {

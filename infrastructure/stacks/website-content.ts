@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
-import { AssetHashType, DockerImage, Stack } from "aws-cdk-lib";
+import { AssetHashType, DockerImage, NestedStack } from "aws-cdk-lib";
 import { BucketDeployment, Source } from "aws-cdk-lib/aws-s3-deployment";
 import type { Construct } from "constructs";
 import type { AuthStack } from "./auth";
@@ -8,7 +8,7 @@ import type { WebsiteStack } from "./website";
 
 const frontend = resolve(__dirname, "../../frontend");
 
-export class WebsiteContentStack extends Stack {
+export class WebsiteContentStack extends NestedStack {
   constructor(scope: Construct, id: string, website: WebsiteStack, auth: AuthStack, apiBaseUrl: string) {
     super(scope, id);
 

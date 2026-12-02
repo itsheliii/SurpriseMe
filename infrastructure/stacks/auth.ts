@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { CfnOutput, CustomResource, Duration, RemovalPolicy, Stack } from "aws-cdk-lib";
+import { CfnOutput, CustomResource, Duration, RemovalPolicy, NestedStack } from "aws-cdk-lib";
 import { ManagedLoginVersion, OAuthScope, UserPool } from "aws-cdk-lib/aws-cognito";
 import type { UserPoolClient } from "aws-cdk-lib/aws-cognito";
 import { PolicyStatement } from "aws-cdk-lib/aws-iam";
@@ -8,7 +8,7 @@ import { Code, Function, Runtime } from "aws-cdk-lib/aws-lambda";
 import { Provider } from "aws-cdk-lib/custom-resources";
 import type { Construct } from "constructs";
 
-export class AuthStack extends Stack {
+export class AuthStack extends NestedStack {
   readonly userPool: UserPool;
   readonly client: UserPoolClient;
   readonly loginUrl: string;
