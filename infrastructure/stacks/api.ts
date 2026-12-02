@@ -74,6 +74,29 @@ const routes = [
     path: "/open/{token}",
     public: true,
   },
+
+  {
+    id: "AddMessage",
+    file: "messages/add-message",
+    method: HttpMethod.POST,
+    path: "/surprises/{id}/messages",
+    writes: true,
+  },
+  {
+    id: "CreateInvite",
+    file: "invites/create-invite",
+    method: HttpMethod.POST,
+    path: "/surprises/{id}/invites",
+    writes: true,
+  },
+  {
+    id: "ContributeMessage",
+    file: "messages/contribute-message",
+    method: HttpMethod.POST,
+    path: "/contribute/{token}/messages",
+    writes: true,
+    public: true,
+  },
 ];
 
 export class ApiStack extends Construct {
