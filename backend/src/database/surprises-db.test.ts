@@ -11,8 +11,12 @@ import {
   getSurpriseByTokenHash,
   listSurprisesByOwner,
   saveSurprise,
+  saveSurprisePhoto,
   setShareTokenHash,
+  setSurpriseStatus,
+  updateSurpriseFields,
 } from "./surprises-db";
+import { AppError } from "../utils/errors";
 
 const dbMock = mockClient(db);
 
@@ -172,5 +176,92 @@ describe("getSurpriseByTokenHash", () => {
   it("returns null when no surprise has that link", async () => {
     dbMock.on(QueryCommand).resolves({ Items: [] });
     expect(await getSurpriseByTokenHash("unknown")).toBeNull();
+  });
+});
+
+describe("updateSurpriseFields", () => {
+  it("changes only the given fields, plus updatedAt, on an existing surprise", async () => {
+    dbMock.on(UpdateCommand).resolves({ Attributes: { ...storedItem, title: "New title" } });
+    const result = await updateSurpriseFields(surprise.id, { title: "New title", recipientName: "Samantha" });
+
+    const input = dbMock.commandCalls(UpdateCommand)[0].args[0].input;
+    expect(input.Key).toEqual({ PK: `SURPRISE#${surprise.id}`, SK: "META" });
+    expect(input.ConditionExpression).toBe("attribute_exists(PK)");
+    expect(Object.values(input.ExpressionAttributeNames ?? {}).sort()).toEqual(["recipientName", "title", "updatedAt"]);
+    expect(Object.values(input.ExpressionAttributeValues ?? {})).toEqual(
+      expect.arrayContaining(["New title", "Samantha"]),
+    );
+    expectPlaceholdersMatch(input);
+    expect(result).toEqual({ ...surprise, title: "New title" });
+  });
+
+  it("skips fields that are undefined", async () => {
+    dbMock.on(UpdateCommand).resolves({ Attributes: storedItem });
+    await updateSurpriseFields(surprise.id, { title: "New title", recipientEmail: undefined });
+    const names = Object.values(dbMock.commandCalls(UpdateCommand)[0].args[0].input.ExpressionAttributeNames ?? {});
+    expect(names).not.toContain("recipientEmail");
+  });
+
+  it("returns a clean surprise, without table keys or the token hash", async () => {
+    dbMock.on(UpdateCommand).resolves({ Attributes: storedItem });
+    const result = await updateSurpriseFields(surprise.id, { title: "x" });
+    expect(result).not.toHaveProperty("PK");
+    expect(result).not.toHaveProperty("shareTokenHash");
+  });
+});
+
+describe("setSurpriseStatus", () => {
+  it("changes only the status (and updatedAt) of an existing surprise", async () => {
+    dbMock.on(UpdateCommand).resolves({});
+    await setSurpriseStatus(surprise.id, "cancelled");
+
+    const input = dbMock.commandCalls(UpdateCommand)[0].args[0].input;
+    expect(input.Key).toEqual({ PK: `SURPRISE#${surprise.id}`, SK: "META" });
+    expect(input.ExpressionAttributeValues).toMatchObject({ ":status": "cancelled" });
+    expect(input.ConditionExpression).toBe("attribute_exists(PK)");
+    expectPlaceholdersMatch(input);
+  });
+});
+
+describe("saveSurprisePhoto", () => {
+  const photo = { id: "22222222-2222-4222-8222-222222222222", contentType: "image/png", sizeBytes: 1000 };
+  const key = `surprises/${surprise.id}/${photo.id}`;
+  const conditionFailed = Object.assign(new Error("The conditional request failed"), {
+    name: "ConditionalCheckFailedException",
+  });
+
+  it("saves the photo only if the surprise is unchanged and has no photo yet", async () => {
+    dbMock.on(UpdateCommand).resolves({});
+    await saveSurprisePhoto(surprise, photo, key);
+
+    const input = dbMock.commandCalls(UpdateCommand)[0].args[0].input;
+    expect(input.ExpressionAttributeValues).toMatchObject({
+      ":owner": surprise.ownerId,
+      ":deliverAt": surprise.deliverAt,
+      ":status": surprise.status,
+      ":photo": photo,
+      ":key": key,
+    });
+    expect(input.ConditionExpression).toContain("attribute_not_exists(photo)");
+    expectPlaceholdersMatch(input);
+  });
+
+  it("treats a repeat of the same photo as success", async () => {
+    dbMock.on(UpdateCommand).rejects(conditionFailed);
+    dbMock.on(GetCommand).resolves({ Item: { ...storedItem, photo } });
+    await expect(saveSurprisePhoto(surprise, photo, key)).resolves.toBeUndefined();
+  });
+
+  it("answers 400 when the surprise changed or already has another photo", async () => {
+    dbMock.on(UpdateCommand).rejects(conditionFailed);
+    dbMock.on(GetCommand).resolves({ Item: { ...storedItem, photo: { ...photo, id: "other" } } });
+    const error = await saveSurprisePhoto(surprise, photo, key).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AppError);
+    expect((error as AppError).statusCode).toBe(400);
+  });
+
+  it("passes on any other database error unchanged", async () => {
+    dbMock.on(UpdateCommand).rejects(new Error("DynamoDB is down"));
+    await expect(saveSurprisePhoto(surprise, photo, key)).rejects.toThrow("DynamoDB is down");
   });
 });

@@ -11,6 +11,7 @@ interface RequestOptions {
   userId?: string; // leave out to simulate "not logged in"
   body?: string;
   pathParameters?: Record<string, string>;
+  routeKey?: string; // e.g. "POST /surprises/{id}/photos/confirm", for handlers serving two routes
 }
 
 // A request to a logged-in endpoint. API Gateway puts the user id in claims.sub.
@@ -18,6 +19,7 @@ export function authedRequest(options: RequestOptions = {}): APIGatewayProxyEven
   return {
     body: options.body,
     pathParameters: options.pathParameters,
+    routeKey: options.routeKey,
     requestContext: {
       authorizer: options.userId ? { jwt: { claims: { sub: options.userId }, scopes: [] } } : undefined,
     },
@@ -25,8 +27,8 @@ export function authedRequest(options: RequestOptions = {}): APIGatewayProxyEven
 }
 
 // A request to a public endpoint (no login at all).
-export function publicRequest(pathParameters?: Record<string, string>): APIGatewayProxyEventV2 {
-  return { pathParameters, requestContext: {} } as unknown as APIGatewayProxyEventV2;
+export function publicRequest(pathParameters?: Record<string, string>, body?: string): APIGatewayProxyEventV2 {
+  return { pathParameters, body, requestContext: {} } as unknown as APIGatewayProxyEventV2;
 }
 
 // Reads the JSON body of an endpoint's answer.
