@@ -17,7 +17,7 @@ In AWS CloudFormation, open **SurpriseMeStack → Outputs** and copy the values 
 | `CognitoAuthority` | `VITE_COGNITO_AUTHORITY` |
 | `CognitoClientId` | `VITE_COGNITO_CLIENT_ID` |
 | `CognitoDomain` | `VITE_COGNITO_DOMAIN` |
-| `VITE_API_BASE_URL` | `ApiUrl` |
+| `ApiUrl` | `VITE_API_BASE_URL` |
 
 
 Use Node.js 22.12+ (22.x), 24.x, or 26+ to match the test tooling's supported versions.
@@ -29,8 +29,7 @@ npm run dev
 ```
 
 Open http://localhost:5173. Vite reloads the page when you edit `frontend/src/`.
-The starter page uses shared event types and does not require a backend.
-Authentication and API integration are not connected yet.
+Sign-in and the API need the `frontend/.env` values above; without them the pages load but can't sign in or save.
 
 ```sh
 npm run typecheck
@@ -60,6 +59,11 @@ After all stacks finish deploying, go to **CloudFormation → Stacks → Surpris
 ```
 npm run cdk -- destroy SurpriseMeStack -c website=true
 ```
+
+## Documentation
+
+- [docs/api.md](docs/api.md): every endpoint, what it expects and returns
+- [docs/architecture.md](docs/architecture.md): how the AWS pieces fit together, the database layout, security decisions
 
 ## Project structure
 
