@@ -1,0 +1,131 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Caveat:wght@700&family=Inter:wght@400;500;600&display=swap");
+
+/* Kraft & Cherry page colors. Change them here. */
+.home {
+  --bg: #D9B98C; --tex: rgba(120,80,30,0.07); --ink: #3B2A1A; --rib: #C8102E;
+  --btn: #A3162B; --btn-text: #FFF6E6; --paper: #FFF6E6; --note: #A3162B;
+  position: relative; min-height: 100svh; overflow-x: clip;
+  font-family: Inter, system-ui, sans-serif; color: var(--ink);
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(45deg, var(--tex) 0 2px, transparent 2px 9px);
+}
+.home-nav, .home-hero, .home-how {
+  position: relative; max-width: 1100px; margin: 0 auto; padding-left: 28px; padding-right: 28px;
+}
+
+/* top bar */
+.home-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 22px; padding-bottom: 6px; }
+.home-nav nav { display: flex; align-items: center; gap: 18px; font-weight: 600; font-size: 15px; }
+.home-nav a { color: var(--ink); text-decoration: none; }
+.home-logo { font-family: Fraunces, serif; font-weight: 900; font-size: 28px; letter-spacing: -0.02em; }
+.home-signin { font: inherit; font-weight: 600; cursor: pointer; border: 0; text-decoration: none; background: var(--ink); color: var(--bg) !important; padding: 9px 18px; border-radius: 6px; }
+.home-menu-wrap { position: relative; }
+.home-menu-button { font: inherit; font-weight: 600; font-size: 15px; color: var(--ink); background: transparent; border: 2px solid var(--ink); border-radius: 999px; padding: 7px 16px; cursor: pointer; transition: background .15s, color .15s, transform .15s; }
+.home-menu-button:hover { background: var(--paper); transform: translateY(-2px); }
+.home-menu-button[aria-expanded="true"] { background: var(--ink); color: var(--bg); }
+.home-menu {
+  position: absolute; right: 0; top: calc(100% + 12px); z-index: 20; list-style: none; margin: 0; padding: 8px; min-width: 190px;
+  background: var(--paper); border-radius: 14px; box-shadow: 0 16px 40px rgba(59,42,26,.35), 0 0 0 1px rgba(59,42,26,.12);
+  transform-origin: top right; animation: home-menu-in .18s ease-out both;
+}
+.home-menu a { display: block; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 15px; transition: background .12s, padding-left .12s; }
+.home-menu a:hover, .home-menu a:focus-visible { background: var(--bg); padding-left: 20px; outline: none; }
+@keyframes home-menu-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* hero */
+.home-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 40px; padding-top: 28px; padding-bottom: 40px; }
+.home-hero-text { flex: 1 1 420px; min-width: 0; }
+.home-gift-area { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.home-note { font-family: Caveat, cursive; font-size: 32px; color: var(--note); transform: rotate(-3deg); display: inline-block; margin: 0; }
+.home h1 { font-family: Fraunces, serif; font-weight: 900; font-size: clamp(46px, 8vw, 88px); line-height: .98; letter-spacing: -0.04em; margin: 6px 0 20px; }
+.home-reveal { display: inline-block; background: var(--rib); color: var(--paper); padding: 0 .15em; border-radius: 10px; transform: rotate(-2deg); }
+.home-lead { font-size: 19px; line-height: 1.55; max-width: 480px; margin: 0 0 14px; }
+.home-occasion-line { font-size: 16px; line-height: 1.5; max-width: 480px; margin: 0 0 24px; opacity: .9; }
+.home-cta {
+  display: inline-block; font: inherit; font-weight: 600; font-size: 18px; cursor: pointer; border: 0; text-decoration: none;
+  background: var(--btn); color: var(--btn-text); padding: 16px 30px; border-radius: 8px; box-shadow: 0 6px 0 rgba(0,0,0,.3); transition: transform .12s;
+}
+.home-cta:hover { transform: translateY(3px); }
+.home-error { color: var(--note); font-weight: 600; }
+
+/* the gift tower */
+.home-gift { position: relative; display: block; width: min(360px, 82vw); padding: 0; border: 0; background: none; cursor: pointer; transition: transform .15s ease-out; -webkit-tap-highlight-color: transparent; }
+.home-gift:focus-visible { outline: 3px dashed var(--ink); outline-offset: 8px; border-radius: 16px; }
+.home-gift-svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 90%; animation: home-wiggle 4.5s ease-in-out infinite; filter: drop-shadow(0 16px 14px rgba(60,30,10,.2)); }
+.home-gift:hover .home-gift-svg { animation: home-buzz .6s ease-in-out infinite; }
+.home-gift.is-open .home-gift-svg { animation: home-bob 4s ease-in-out infinite; }
+/* tap sequence: 1) the rose pops and a cord shoots out  2) the cord zips away, the lid opens  3) gifts and confetti pop out */
+.g-rose { transform-origin: 100px 40px; }
+.home-gift.is-open .g-rose { animation: home-rosepop .45s ease-in forwards; }
+.g-leaf { transform-origin: 100px 52px; transition: transform .4s ease-in, opacity .3s; }
+.home-gift.is-open .g-leaf { transform: scale(.1); opacity: 0; }
+.g-cord { pointer-events: none; opacity: 0; }
+.g-cord path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.home-gift.is-open .g-cord path { animation: home-cord .8s cubic-bezier(.2,.8,.3,1) .05s forwards; }
+.home-gift.is-open .g-cord { animation: home-sway .8s ease-in-out, home-cordvis .85s linear forwards; }
+@keyframes home-cordvis { 0% { opacity: 0; } 4% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
+.g-endleaf { opacity: 0; }
+.home-gift.is-open .g-endleaf { animation: home-endleaf .8s .05s forwards; }
+.g-lid { transform-origin: 74px 64px; transition: transform .35s ease-in; }
+.home-gift.is-open .g-lid { transform: translate(62px, -46px) rotate(18deg); transition: transform .55s cubic-bezier(.3,1.5,.5,1) .65s; }
+.g-inside { opacity: 0; transition: opacity .2s; }
+.home-gift.is-open .g-inside { opacity: 1; transition: opacity .2s .75s; }
+.g-it { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.15); transition: transform .4s ease-in, opacity .3s; }
+.home-gift.is-open .g-it { opacity: 1; transform: none; transition: transform .7s cubic-bezier(.3,1.5,.5,1) var(--d), opacity .25s var(--d); }
+@keyframes home-rosepop { 0% { transform: translateY(0) scale(1); opacity: 1; } 30% { transform: translateY(-14px) scale(1.2); opacity: 1; } 100% { transform: translateY(-6px) scale(.06); opacity: 0; } }
+@keyframes home-cord { 0% { stroke-dashoffset: 1; } 30% { stroke-dashoffset: 0; } 60% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+@keyframes home-endleaf { 0%, 25% { opacity: 0; } 35%, 60% { opacity: 1; } 75%, 100% { opacity: 0; } }
+.home-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--paper); border-radius: 999px; padding: 7px 16px; font-size: 14px; margin-top: 6px; }
+.home-gift-hint { font-style: italic; font-size: 15px; color: var(--note); margin: 8px 0 0; max-width: 300px; animation: home-pulse 3s ease-in-out infinite; text-align: center; }
+.home-bit { position: absolute; left: 50%; top: 40%; width: 10px; height: 14px; border-radius: 3px; pointer-events: none; animation: home-burst 1.5s ease-out .8s both; opacity: 0; }
+@keyframes home-wiggle { 0%, 55%, 100% { transform: rotate(0); } 61% { transform: rotate(-2.5deg); } 67% { transform: rotate(2.5deg); } 73% { transform: rotate(-2deg); } 79% { transform: rotate(1.5deg); } 85% { transform: rotate(-.8deg); } 91% { transform: rotate(0); } }
+@keyframes home-buzz { 0%, 100% { transform: translate(0,0) rotate(0); } 25% { transform: translate(-1px,0) rotate(-.6deg); } 75% { transform: translate(1px,0) rotate(.6deg); } }
+@keyframes home-sway { from { transform: translate(0,0); } to { transform: translate(5px,-6px); } }
+@keyframes home-hover { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes home-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes home-jiggle { 0% { transform: scaleY(.94); } 40% { transform: scaleY(1.04); } 100% { transform: scaleY(1); } }
+@keyframes home-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes home-burst { 0% { transform: translate(0,0) scale(.3) rotate(0); opacity: 0; } 8% { opacity: 1; } 45% { transform: translate(calc(var(--dx) * .8), var(--dy)) scale(1) rotate(calc(var(--r) * .5)); opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 130px)) scale(1) rotate(var(--r)); opacity: 0; } }
+
+/* the three steps */
+.home h2 { font-family: Fraunces, serif; font-weight: 900; font-size: clamp(30px, 5vw, 48px); letter-spacing: -0.04em; margin: 0 0 8px; }
+.home-how { padding-top: 24px; padding-bottom: 48px; }
+.home-how > p { font-size: 17px; margin: 0 0 24px; opacity: .85; }
+.home-how ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.home-how li { display: flex; gap: 14px; align-items: flex-start; background: var(--paper); border-radius: 16px; padding: 18px 20px; box-shadow: 0 4px 0 rgba(59,42,26,.25); opacity: 0; transform: translateY(40px); transition: opacity .6s ease-out, transform .6s cubic-bezier(.3,1.4,.5,1), box-shadow .2s; }
+.home-how ol.is-in li { opacity: 1; transform: none; }
+.home-how ol.is-in li:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 12px 0 rgba(59,42,26,.25); transition-delay: 0s !important; }
+.home-step-num { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--rib); color: var(--paper); display: flex; align-items: center; justify-content: center; }
+.home-how ol.is-in .home-step-num { animation: home-pop-in .6s .3s cubic-bezier(.3,1.8,.5,1) both; }
+.home-how ol.is-in li:hover .home-step-num { animation: home-spin .6s ease-in-out; }
+.home-how h3 { font-family: Fraunces, serif; font-size: 22px; margin: 2px 0 4px; }
+.home-how li p { margin: 0; line-height: 1.5; font-size: 15px; }
+@keyframes home-pop-in { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes home-spin { to { transform: rotate(360deg) scale(1.1); } }
+
+/* tablets and phones */
+@media (max-width: 760px) {
+  .home-nav, .home-hero, .home-how { padding-left: 18px; padding-right: 18px; }
+  .home-hero { justify-content: center; text-align: center; padding-top: 12px; }
+  .home-hero-text { flex-basis: 100%; }
+  .home-lead, .home-occasion-line { margin-left: auto; margin-right: auto; }
+  .home-nav-how { display: none; }
+  .home-nav { position: relative; }
+  .home-menu-wrap { position: static; }
+  .home-menu { left: 18px; right: 18px; top: calc(100% + 4px); min-width: 0; display: grid; grid-template-columns: 1fr 1fr; }
+  .home-logo { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home *, .home { transition: none !important; animation: none !important; }
+  .home-how li { opacity: 1; transform: none; }
+}
+
+.g-rays { transform-origin: 100px -6px; animation: home-rays 6s ease-in-out infinite alternate; }
+@keyframes home-rays { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+
+/* the gift tower sits below the Start wrapping button */
+.home-hero { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; text-align: center; gap: 20px; }
+.home-hero-text, .home-gift-area { flex: none; width: 100%; }
+.home-lead, .home-occasion-line { margin-left: auto; margin-right: auto; }
+.home-note { display: block; transform: none; }
+.home-gift { width: min(380px, 80vw); }
