@@ -7,6 +7,11 @@ export const EVENT_TYPES = [
     "graduation",
     "thank-you",
     "just-because",
+    "get-well-soon",
+    "new-baby",
+    "farewell",
+    "sorry",
+    "good-luck",
   ] as const;
   
   export const REVEAL_STYLES = ["confetti", "gift-unwrap", "scratch-off", "simple-fade"] as const;
