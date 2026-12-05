@@ -3,6 +3,7 @@ import SurpriseDetails from "./pages/SurpriseDetails";
 import SignIn from "./pages/SignIn";
 import CreateSurprise from "./pages/CreateSurprise";
 import Dashboard from "./pages/Dashboard";
+import Home from "./pages/Home";
 
 export default function App() {
   // Separate screens for local development; Cognito keeps its existing callback.
@@ -11,7 +12,10 @@ export default function App() {
   const surpriseRoute = /^\/surprises\/([^/]+)$/.exec(path);
   if (surpriseRoute) return <RequireAuth><SurpriseDetails id={surpriseRoute[1]} /></RequireAuth>;
   if (path === "/dashboard") return <RequireAuth><Dashboard /></RequireAuth>;
-  if (path === "/" || path === "/auth/callback") return <SignIn />;
+  // RequireAuth sends signed-out visitors to "/?returnTo=...", so that case still shows sign-in.
+  const needsSignIn = new URLSearchParams(window.location.search).has("returnTo");
+  if (path === "/auth/callback" || path === "/signin" || (path === "/" && needsSignIn)) return <SignIn />;
+  if (path === "/") return <Home />;
   return (
     <main className="auth-layout">
       <h1>Page not found</h1>
