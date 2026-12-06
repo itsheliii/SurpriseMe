@@ -3,7 +3,7 @@
 // The occasions live in the "Occasions" menu in the top bar.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { getSession, signIn } from "../auth/cognito";
+import { getSession } from "../auth/cognito";
 import { ALL_TEMPLATES } from "../templates";
 import "../styles/home.css";
 
@@ -43,7 +43,6 @@ export default function Home() {
   const [open, setOpen] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [signedIn, setSignedIn] = useState(false);
-  const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const stepsRef = useRef<HTMLOListElement>(null);
@@ -90,21 +89,12 @@ export default function Home() {
     };
   }, [menuOpen]);
 
-  async function start() {
-    setError("");
-    try {
-      await signIn();
-    } catch {
-      setError("We couldn't open sign-in. Please try again.");
-    }
-  }
-
   const BITS = 40;
   const bitColors = ["#F6B8C4", "#E8C26A", "#0E6B55", "#FFF6E6", "#D9708A"];
 
   const cta = signedIn
     ? <a className="home-cta" href="/surprises/new">Start wrapping</a>
-    : <button className="home-cta" type="button" onClick={start}>Start wrapping</button>;
+    : <a className="home-cta" href="/signin">Start wrapping</a>;
 
   return (
     <div className="home">
@@ -138,7 +128,7 @@ export default function Home() {
 
           {signedIn
             ? <a className="home-signin" href="/dashboard">My surprises</a>
-            : <button className="home-signin" type="button" onClick={start}>Sign in</button>}
+            : <a className="home-signin" href="/signin">Sign in</a>}
         </nav>
       </header>
 
@@ -165,7 +155,6 @@ export default function Home() {
               Open the <strong>Occasions</strong> menu above to pick one.
             </p>
             {cta}
-            {error && <p className="home-error" role="alert">{error}</p>}
           </div>
 
           <div className="home-gift-area">
