@@ -7,6 +7,7 @@ import type{
 } from "aws-lambda";
 import { z} from "zod";
 import type { OpenSurpriseResponse } from "@surpriseme/shared";
+import { getSurpriseByEmailTokenHash } from "../../database/email-delivery-db";
 import { getSurpriseByTokenHash } from "../../database/surprises-db";
 import {json, notFound, toResponse} from "../../utils/errors";
 import {logger} from "../../utils/logger";
@@ -15,7 +16,7 @@ import { isDelivered } from "../../utils/time-gate";
 import { listMessages } from "../../database/messages-db"; 
 // Our tokens are 32 random bytes, base64url-encoded = exeactly 43 characters
 
-const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+const tokenSchema = z.string().regex(/^(?:e-)?[A-Za-z0-9_-]{43}$/);
 
 export async function handler(
     event: APIGatewayProxyEventV2
@@ -28,7 +29,9 @@ export async function handler(
             throw notFound("This Surprise was not found");
         }
 
-        const surprise = await getSurpriseByTokenHash(hashToken(parsed.data));
+        const surprise = parsed.data.length === 45
+            ? await getSurpriseByEmailTokenHash(hashToken(parsed.data.slice(2)))
+            : await getSurpriseByTokenHash(hashToken(parsed.data));
         if(!surprise || surprise.status === "cancelled") {
             logger.warn("invalid token attempt");
             throw notFound("This Surprise was not found");

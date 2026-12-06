@@ -27,7 +27,6 @@ export async function handler(
         }
 
         await setSurpriseStatus(surprise.id, "cancelled");
-        // TODO: delete the EventBridge schedule here for once scheduled delivery exists
 
         logger.info("surprise cancelled", {surpriseId: surprise.id, userId});
         return{ statusCode: 204 }; // this is successful delete, no content

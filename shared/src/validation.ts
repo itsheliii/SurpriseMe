@@ -23,7 +23,9 @@ export const createSurpriseSchema = z.object({
 });
 
 // Editing: same rules as creating, but every field is optional.
-export const updateSurpriseSchema = createSurpriseSchema.partial();
+export const updateSurpriseSchema = createSurpriseSchema.partial().extend({
+  recipientEmail: createSurpriseSchema.shape.recipientEmail.nullable(),
+});
 
 export const addMessageSchema = z.object({
   authorName: z.string().trim().min(1).max(60),

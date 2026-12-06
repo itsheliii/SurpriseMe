@@ -41,4 +41,6 @@ jobs:
           aws-region: us-east-1
 
       - name: Deploy CDK stack
+        env:
+          SURPRISEME_SENDER_EMAIL: ${{ vars.SURPRISEME_SENDER_EMAIL }}
         run: npm run cdk -- deploy SurpriseMeStack -c website=true --require-approval never

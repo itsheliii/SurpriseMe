@@ -1,6 +1,7 @@
 // Tests for GET /open/{token} (open-surprise.ts), the PUBLIC recipient page.
 // The most important rule: before delivery time, nothing but the countdown leaks out.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getSurpriseByEmailTokenHash } from "../../database/email-delivery-db";
 import { getSurpriseByTokenHash } from "../../database/surprises-db";
 import { bodyOf, makeSurprise, publicRequest } from "../../test-utils/events";
 import { generateToken, hashToken } from "../../utils/tokens";
@@ -9,6 +10,7 @@ import {listMessages} from "../../database/messages-db";
 
 
 vi.mock("../../database/surprises-db");
+vi.mock("../../database/email-delivery-db");
 vi.mock("../../database/messages-db");
 vi.mock("../../utils/logger");
 
@@ -38,6 +40,16 @@ describe("open-surprise", () => {
     vi.mocked(getSurpriseByTokenHash).mockResolvedValue(null);
     await handler(publicRequest({ token }));
     expect(getSurpriseByTokenHash).toHaveBeenCalledWith(hashToken(token));
+  });
+
+  it("opens an emailed link without performing a manual share-token lookup", async () => {
+    vi.setSystemTime(new Date(surprise.deliverAt));
+    vi.mocked(getSurpriseByEmailTokenHash).mockResolvedValue(surprise);
+    const res = await handler(publicRequest({ token: `e-${token}` }));
+    expect(res.statusCode).toBe(200);
+    expect(bodyOf(res).state).toBe("open");
+    expect(getSurpriseByEmailTokenHash).toHaveBeenCalledWith(hashToken(token));
+    expect(getSurpriseByTokenHash).not.toHaveBeenCalled();
   });
 
   it("answers 404 for an unknown link", async () => {

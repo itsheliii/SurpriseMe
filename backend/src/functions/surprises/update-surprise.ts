@@ -59,8 +59,6 @@ export async function handler(
 
         // 6. Save. Log the id and which fields changed, never the values.
         const updated = await updateSurpriseFields(surprise.id, changes);
-        // TODO: when scheduled delivery exists, update the EventBridge schedule here
-        // if deliverAt changed.
         logger.info("surprise updated", {
             surpriseId: updated.id,
             userId,

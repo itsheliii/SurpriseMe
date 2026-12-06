@@ -9,7 +9,7 @@ import type { WebsiteStack } from "./website";
 const frontend = resolve(__dirname, "../../frontend");
 
 export class WebsiteContentStack extends Construct {
-  constructor(scope: Construct, id: string, website: WebsiteStack, auth: AuthStack, apiBaseUrl: string) {
+  constructor(scope: Construct, id: string, website: WebsiteStack, auth: AuthStack, apiBaseUrl: string, emailDeliveryEnabled = false) {
     super(scope, id);
 
     new BucketDeployment(this, "PublishFrontend", {
@@ -35,6 +35,7 @@ export class WebsiteContentStack extends Construct {
           clientId: auth.client.userPoolClientId,
           domain: auth.loginUrl,
           apiBaseUrl,
+          emailDeliveryEnabled,
         }),
       ],
       destinationBucket: website.bucket,
