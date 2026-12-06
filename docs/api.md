@@ -1,31 +1,34 @@
 # SurpriseMe API
 
 How the website talks to the backend: every endpoint, what it expects and what it returns.
-Source of truth is the code in `backend/src/functions/` and the rules in `shared/src/validation.ts`.
-Update this file whenever an endpoint is added or changed.
+Source of truth is the code in `backend/src/functions/`, the rules in `shared/src/validation.ts`
+and the routes in `infrastructure/stacks/api.ts`. Update this file whenever an endpoint changes.
+For how the pieces fit together, see [architecture.md](architecture.md).
 
 ## Basics
 
-- **Base URL:** the `ApiUrl` output of the `SurpriseMeApi` stack after deploying (see README).
-- **Format:** request and response bodies are JSON. Send `Content-Type: application/json`.
+- **Base URL:** the `ApiUrl` output of `SurpriseMeStack` after deploying (see README).
+  The website reads it from `VITE_API_BASE_URL` locally, or from `config.json` when hosted.
+- **Format:** JSON in and out. Send `Content-Type: application/json`.
 - **Login:** endpoints marked *Login* need the signed-in user's Cognito token:
   `Authorization: Bearer <access token>`. Without a valid token, API Gateway answers
   `401 {"message":"Unauthorized"}` before our code runs.
+- **Rate limit:** every route allows 15 requests per second (bursts up to 30). Above that,
+  API Gateway answers `429`.
 - **Errors from our code** always look like `{"error": "Human-readable message"}`:
 
 | Status | Meaning |
 | --- | --- |
-| 400 | Invalid input (the message says what is wrong, e.g. "Use international format, e.g. +16175551234") |
+| 400 | Invalid input or not allowed right now (the message says why) |
 | 401 | Not signed in |
 | 404 | Not found, **or not yours**. Both get the same answer on purpose, so strangers learn nothing |
 | 500 | Unexpected problem. Never contains details |
 
 - **Dates** are ISO 8601 strings with a time and time zone, e.g. `2026-12-01T09:00:00Z`.
-  Convert the user's local time to this format before sending.
+- **"Before the reveal"** below means: status is not `delivered` or `cancelled`, **and** `deliverAt`
+  hasn't passed yet. The time counts even while the status is still `draft`.
 
 ## The Surprise object
-
-Returned by several endpoints:
 
 ```json
 {
@@ -39,6 +42,7 @@ Returned by several endpoints:
   "recipientPhone": "+16175551234",
   "deliverAt": "2026-12-01T09:00:00Z",
   "status": "draft",
+  "photo": { "id": "…", "contentType": "image/jpeg", "sizeBytes": 204800 },
   "createdAt": "2026-11-20T10:00:00.000Z",
   "updatedAt": "2026-11-20T10:00:00.000Z"
 }
@@ -46,11 +50,11 @@ Returned by several endpoints:
 
 - `eventType`: `birthday`, `anniversary`, `wedding`, `graduation`, `thank-you`, `just-because`
 - `revealStyle`: `confetti`, `gift-unwrap`, `scratch-off`, `simple-fade`
-- `status`: `draft`, `scheduled`, `delivered`, `cancelled`. Today every surprise stays `draft`
-  until cancelled; `scheduled` and `delivered` arrive with scheduled delivery.
-- `recipientEmail` and `recipientPhone` are optional and may be missing.
+- `status`: `draft`, `scheduled`, `delivered`, `cancelled`. Today a surprise stays `draft` until
+  cancelled; `scheduled` and `delivered` arrive with scheduled delivery.
+- `recipientEmail`, `recipientPhone` and `photo` are optional and may be missing.
 
-## Endpoints on main
+## All endpoints
 
 | Method | Path | Access | Does |
 | --- | --- | --- | --- |
@@ -60,11 +64,18 @@ Returned by several endpoints:
 | PATCH | `/surprises/{id}` | Login | Edit one of my surprises |
 | DELETE | `/surprises/{id}` | Login | Cancel one of my surprises |
 | POST | `/surprises/{id}/share-link` | Login | Make the recipient's private link |
+| POST | `/surprises/{id}/photos/upload-url` | Login | Get a temporary link to upload the photo |
+| POST | `/surprises/{id}/photos/confirm` | Login | Attach the uploaded photo |
+| POST | `/surprises/{id}/messages` | Login | Owner adds a message |
+| POST | `/surprises/{id}/invites` | Login | Make an invite link for friends |
+| POST | `/contribute/{token}/messages` | Public | An invited friend adds a message |
 | GET | `/open/{token}` | Public | The recipient opens their surprise |
 
-### POST /surprises
+For every `{id}` endpoint: `400` if the id isn't a valid UUID, `404` if the surprise is missing or not yours.
 
-Body:
+## Surprises
+
+### POST /surprises
 
 | Field | Required | Rule |
 | --- | --- | --- |
@@ -76,8 +87,8 @@ Body:
 | `recipientPhone` | no | international format, `+` then 8–15 digits |
 | `deliverAt` | yes | ISO date-time, **must be in the future** |
 
-Returns `201` with the new Surprise object (`status: "draft"`). The owner is always the
-signed-in user; `ownerId` or `status` sent in the body are ignored.
+Returns `201` with the new Surprise (`status: "draft"`). The owner is always the signed-in user;
+`ownerId`, `status` or `id` in the body are ignored.
 
 ### GET /surprises
 
@@ -85,29 +96,72 @@ Returns `200 {"surprises": [Surprise, ...]}`, newest first. Only the signed-in u
 
 ### GET /surprises/{id}
 
-Returns `200 {"surprise": Surprise}`. `400` if the id isn't a valid UUID, `404` if missing or not yours.
+Returns `200 {"surprise": Surprise}`.
 
 ### PATCH /surprises/{id}
 
-Body: any subset of the POST /surprises fields, same rules. Returns `200` with the updated
-Surprise object **(not wrapped in `{"surprise": ...}`, unlike GET)**.
-Delivered or cancelled surprises can't be edited. An empty body is rejected.
+Body: any subset of the POST /surprises fields, same rules. A new `deliverAt` must be in the future.
+Only **before the reveal**. Returns `200` with the updated Surprise
+**(not wrapped in `{"surprise": ...}`, unlike GET)**. An empty body is rejected (`400`).
 
 ### DELETE /surprises/{id}
 
-Cancels the surprise: it is kept with `status: "cancelled"`, and its share link stops working.
+Cancels: the surprise is kept with `status: "cancelled"`, its share and invite links stop working.
 Returns `204` with no body.
 
 ### POST /surprises/{id}/share-link
 
 No body. Returns `200 {"link": "https://<site>/open/<token>"}`.
-The link exists only in this answer (the server stores just a hash of it), so show or copy it
-right away. Calling again makes a **new** link, and the old one stops working.
+The server stores only a hash of the token, so the link exists only in this answer: show or copy
+it right away. Calling again makes a **new** link, and the old one stops working.
 
-### GET /open/{token} (public)
+## Photo (one per surprise)
 
-The recipient's page. `token` is the last part of the share link. The server decides what is
-shown, based on the current time:
+Uploading takes three steps, so the file goes straight to S3 instead of through the backend:
+
+1. `POST /surprises/{id}/photos/upload-url` with `{"contentType": "image/jpeg", "sizeBytes": 204800}`.
+   - Types: `image/jpeg`, `image/png`, `image/webp`. Size: 1 byte to 5 MB.
+   - Only **before the reveal**, and only if the surprise has no photo yet.
+   - Returns `200 {"uploadUrl": "https://…", "photoId": "…"}`. The link works for **5 minutes**.
+2. `PUT` the file to `uploadUrl` with the headers `Content-Type: <same type>` and
+   `If-None-Match: *`, and the same size as announced. No `Authorization` header.
+3. `POST /surprises/{id}/photos/confirm` with `{"photoId": "…"}`.
+   - The server checks the uploaded file's type and size again, then attaches it.
+   - Returns `200` with `{"id", "contentType", "sizeBytes"}`.
+   - `400 "Upload the photo before confirming it"` if step 2 didn't happen.
+   - Confirming the same photo again is harmless and returns the same answer.
+
+## Messages and invites
+
+Message body (both message endpoints):
+
+| Field | Required | Rule |
+| --- | --- | --- |
+| `authorName` | yes | 1–60 characters |
+| `text` | yes | 1–1000 characters |
+| `hidden` | no | `true`/`false`, default `false` |
+| `unlockAt` | no | ISO date-time; the text stays empty on the open page until then |
+
+Max 50 messages per surprise, all only **before the reveal**.
+
+### POST /surprises/{id}/messages
+
+Returns `201` with the message: `id`, `surpriseId`, `authorName`, `text`, `hidden`, `unlockAt`, `createdAt`.
+
+### POST /surprises/{id}/invites
+
+No body. Returns `201 {"link": "https://<site>/contribute/<token>", "expiresAt": "…"}`.
+Valid for 30 days. Like share links, the link exists only in this answer.
+Refused (`400`) for delivered or cancelled surprises.
+
+### POST /contribute/{token}/messages (public)
+
+`token` is the last part of the invite link. Returns `201 {"id": "…"}` and nothing about the surprise.
+`404` for a malformed, unknown, expired or cancelled invite; `400` once the reveal has passed.
+
+## GET /open/{token} (public)
+
+The recipient's page. `token` is the last part of the share link. The server decides what is shown:
 
 Before `deliverAt`:
 
@@ -124,60 +178,26 @@ At or after `deliverAt`:
   "eventType": "birthday",
   "revealStyle": "confetti",
   "recipientName": "Sam",
-  "messages": [],
+  "messages": [{ "id": "…", "authorName": "Alex", "text": "Happy birthday!", "hidden": false }],
   "photoUrls": [],
   "giftCards": []
 }
 ```
 
-`404` for a malformed, unknown or cancelled link. `messages` fill in with PR #1 (below);
-`photoUrls` and `giftCards` stay empty until those features exist.
-
-## Endpoints in open pull request #1 (not on main yet)
-
-| Method | Path | Access | Does |
-| --- | --- | --- | --- |
-| POST | `/surprises/{id}/messages` | Login | Owner adds a message |
-| POST | `/surprises/{id}/invites` | Login | Owner makes an invite link for friends |
-| POST | `/contribute/{token}/messages` | Public | An invited friend adds a message |
-
-Message body (both message endpoints):
-
-| Field | Required | Rule |
-| --- | --- | --- |
-| `authorName` | yes | 1–60 characters |
-| `text` | yes | 1–1000 characters |
-| `hidden` | no | `true`/`false`, default `false` |
-| `unlockAt` | no | ISO date-time; the text stays empty on the open page until then |
-
-- **Owner message:** returns `201` with the message (`id`, `surpriseId`, `authorName`, `text`,
-  `hidden`, `unlockAt`, `createdAt`).
-- **Invite:** no body. Returns `201 {"link": "https://<site>/contribute/<token>", "expiresAt": "..."}`.
-  Valid for 30 days. Like share links, the link exists only in this answer.
-- **Friend message:** returns `201 {"id": "..."}` and nothing about the surprise. `404` for a
-  bad, expired or cancelled invite; `400` once delivery time has passed.
-- Max 50 messages per surprise. No new messages for delivered or cancelled surprises.
-- After delivery time, the open page returns them as
-  `messages: [{ "id", "authorName", "text", "hidden", "unlockAt" }]`.
+- A message with a future `unlockAt` comes back with `text: ""` until that time.
+- `photoUrls` is still always empty: the open page doesn't return the photo yet.
+- `giftCards` stays empty until gift cards exist.
+- `404` for a malformed, unknown or cancelled link.
 
 ## Not built yet
 
-- Photo upload (planned: ask for a temporary upload link, then upload the file straight to S3)
+- Scheduled delivery: email at `deliverAt`, status changes to `scheduled` / `delivered` (branch `feat/scheduled-email`)
+- Showing the photo on the open page
 - Gift cards
-- Scheduled delivery (email/SMS at `deliverAt`, status changes to `scheduled` / `delivered`)
-
-## Notes for connecting the website
-
-- **Messages and photos are separate from the surprise.** The create form keeps one message and
-  the photos inside the draft. With the backend it becomes several calls: create the surprise,
-  then add the message (`POST /surprises/{id}/messages`), then photos once that endpoint exists.
-- **The share link is a separate step** after creating: `POST /surprises/{id}/share-link`.
-- Validate on the website with the same rules from `@surpriseme/shared`
-  (`createSurpriseSchema`, `updateSurpriseSchema`, `addMessageSchema`) to show errors early.
-  The backend checks again anyway.
 
 ## Known issues
 
-- `PATCH /surprises/{id}`: for a delivered/cancelled surprise or an empty body, the error message
-  is currently lost (the code returns the error instead of throwing it), and a new `deliverAt` in
-  the past is accepted. Reported on PR #1.
+- The owner can still create an invite after the reveal time while the status is `draft`;
+  friends then get "too late" when they use it.
+- Photos: the backend allows exactly one photo per surprise, but `LIMITS.maxPhotosPerSurprise`
+  in `shared/` is 20.
