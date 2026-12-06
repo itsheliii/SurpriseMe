@@ -1,7 +1,8 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Caveat:wght@700&family=Inter:wght@400;500;600&display=swap");
 :root {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #29243b;
-  background: #f7f5fb;
+  color: #3B2A1A;
+  background: #EAD6B2;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -13,22 +14,22 @@ button { font: inherit; }
 button { cursor: pointer; }
 .auth-layout { min-height: 100svh; display: flex; flex-direction: column; align-items: center; padding: 32px 20px 24px; }
 .brand { display: flex; align-items: center; gap: 12px; font-size: clamp(2rem, 6vw, 2.75rem); font-weight: 750; letter-spacing: -0.04em; }
-.brand-icon { color: #7552b6; font-size: 1.25em; }
+.brand-icon { color: #C8102E; font-size: 1.25em; }
 .sign-in-card {
   width: 100%;
   max-width: 440px;
   margin: auto 0;
   padding: 38px 36px 28px;
-  background: #fff;
-  border: 1px solid #e7e1ef;
+  background: #FFF6E6;
+  border: 1px solid #E0C9A0;
   border-radius: 20px;
-  box-shadow: 0 12px 36px #32204c06;
+  box-shadow: 0 12px 36px #3b2a1a1a;
 }
 h1 { margin: 0; font-size: 2rem; font-weight: 650; letter-spacing: -0.05em; line-height: 1.2; }
-.intro { margin: 12px 0 30px; color: #71687f; font-size: 0.94rem; line-height: 1.6; }
-.sign-in-button { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 48px; margin-top: 26px; padding: 12px; border: 0; border-radius: 8px; color: #fff; background: #7047a7; font-size: 0.9rem; font-weight: 600; }
-.sign-in-button:hover:not(:disabled) { background: #5c378f; }
-:focus-visible { outline: 3px solid #9b7bc8; outline-offset: 3px; }
+.intro { margin: 12px 0 30px; color: #5A4128; font-size: 0.94rem; line-height: 1.6; }
+.sign-in-button { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 48px; margin-top: 26px; padding: 12px; border: 0; border-radius: 8px; color: #fff; background: #C8102E; font-size: 0.9rem; font-weight: 600; }
+.sign-in-button:hover:not(:disabled) { background: #A3162B; }
+:focus-visible { outline: 3px solid #C8102E; outline-offset: 3px; }
 .form-error { color: #a32937; font-size: 0.85rem; line-height: 1.5; margin: 16px 0 0; }
 @media (max-width: 480px) {
   .auth-layout { padding: 20px 16px; }
@@ -38,5 +39,38 @@ h1 { margin: 0; font-size: 2rem; font-weight: 650; letter-spacing: -0.05em; line
 .sign-in-button:disabled { cursor: wait; opacity: 0.65; }
 
 .account-actions { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; }
-.sign-out-button { background: transparent; color: #654395; border: 1px solid #d8d1e1; border-radius: 6px; padding: 8px 12px; white-space: nowrap; }
+.sign-out-button { background: transparent; color: #A3162B; border: 1px solid #C9AE86; border-radius: 6px; padding: 8px 12px; white-space: nowrap; }
 .sign-out-button:disabled { cursor: wait; opacity: 0.6; }
+
+/* ===== Modern look: Kraft & Cherry with glass cards and soft motion ===== */
+:root { font-family: Inter, system-ui, sans-serif; --ink: #3B2A1A; --cherry: #C8102E; --cream: #FFF6E6; --glass: rgba(255, 246, 230, .72); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(520px 520px at 6% 0%, rgba(246, 184, 196, .75), transparent 70%), radial-gradient(560px 560px at 96% 30%, rgba(232, 194, 106, .65), transparent 70%), radial-gradient(560px 560px at 40% 105%, rgba(14, 107, 85, .28), transparent 70%);
+  animation: sm-drift 18s ease-in-out infinite; }
+@keyframes sm-drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(24px, -18px) scale(1.06); } }
+@keyframes sm-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes sm-float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
+@keyframes sm-shine { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(260%) skewX(-20deg); } }
+@keyframes sm-confetti { from { background-position: 0 -300px, 0 -300px, 0 -300px, 0 -300px; } to { background-position: 40px 900px, -30px 1000px, 20px 1100px, -50px 1200px; } }
+h1, .brand, .dashboard-brand { font-family: Fraunces, Georgia, serif; font-weight: 900; letter-spacing: -0.03em; }
+.brand-icon { display: inline-block; animation: sm-float 4s ease-in-out infinite; }
+.sign-in-button, .create-button { position: relative; overflow: hidden; background: linear-gradient(180deg, #E0183A, #B30E29) !important; color: #fff !important; border: 0 !important; border-radius: 99px !important;
+  box-shadow: 0 12px 26px rgba(200, 16, 46, .38), inset 0 1px 0 rgba(255, 255, 255, .35); transition: transform .2s, box-shadow .2s; }
+.sign-in-button::after, .create-button::after { content: ""; position: absolute; top: 0; left: 0; width: 40%; height: 100%; background: rgba(255, 255, 255, .35); transform: translateX(-120%) skewX(-20deg); }
+.sign-in-button:hover:not(:disabled), .create-button:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 18px 36px rgba(200, 16, 46, .45); }
+.sign-in-button:hover::after, .create-button:hover::after { animation: sm-shine .9s; }
+.sign-in-button:active, .create-button:active { transform: scale(.98); }
+.sign-in-button { min-height: 56px; font-size: 1rem; }
+.sign-in-card, .surprises-panel, .detail-panel, .creation-form fieldset { background: var(--glass) !important; border: 1px solid rgba(255, 255, 255, .7) !important; border-radius: 28px !important;
+  box-shadow: 0 30px 70px rgba(59, 42, 26, .18), inset 0 1px 0 rgba(255, 255, 255, .8) !important; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); animation: sm-rise .8s cubic-bezier(.2, .8, .2, 1) both; }
+.auth-layout { position: relative; overflow: hidden; }
+.auth-layout::before { content: ""; position: absolute; inset: 0; pointer-events: none; animation: sm-confetti 24s linear infinite;
+  background-image: radial-gradient(circle, #0E6B55 0 4px, transparent 5px), radial-gradient(circle, #F6B8C4 0 4px, transparent 5px), radial-gradient(circle, #E8C26A 0 3.5px, transparent 4.5px), radial-gradient(circle, #C8102E 0 3.5px, transparent 4.5px);
+  background-size: 260px 330px, 340px 410px, 300px 380px, 420px 450px; background-position: 0 0, 80px 120px, 150px 60px, 220px 200px; opacity: .8; }
+.auth-layout > * { position: relative; }
+.sign-in-card { margin-top: 56px; text-align: center; }
+.sign-in-card::before { content: ""; position: absolute; left: 50%; top: -34px; width: 68px; height: 68px; margin-left: -34px; border-radius: 20px; background: #0E6B55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF6E6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='13' rx='2'/%3E%3Cpath d='M12 8v13M3 12h18'/%3E%3Cpath d='M12 8C10 3 6 3.5 7 6c.6 1.6 3.4 2 5 2zM12 8c2-5 6-4.5 5-2-.6 1.6-3.4 2-5 2z' fill='%23F6B8C4'/%3E%3C/svg%3E") center / 38px no-repeat; box-shadow: 0 14px 28px rgba(14, 107, 85, .4); animation: sm-float 5s ease-in-out infinite; }
+.sign-in-card h1::before { content: "shhh... it's a secret"; display: block; font-family: Caveat, cursive; font-weight: 700; font-size: 30px; letter-spacing: 0; color: var(--cherry); transform: rotate(-2deg); margin-bottom: 2px; }
+.sign-in-card h1 { font-size: 2.6rem; }
+:focus-visible { outline: 3px solid #C8102E; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
