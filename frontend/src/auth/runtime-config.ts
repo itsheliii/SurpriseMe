@@ -3,6 +3,7 @@ export interface AppConfig {
   clientId: string;
   domain: string;
   apiBaseUrl: string;
+  emailDeliveryEnabled?: boolean;
 }
 
 // Vite variables are used locally; CDK supplies config.json for hosted builds.
@@ -11,6 +12,7 @@ export let appConfig: Partial<AppConfig> = {
   clientId: import.meta.env.VITE_COGNITO_CLIENT_ID,
   domain: import.meta.env.VITE_COGNITO_DOMAIN,
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL,
+  emailDeliveryEnabled: import.meta.env.VITE_EMAIL_DELIVERY_ENABLED === "true",
 };
 
 export async function loadAppConfig() {

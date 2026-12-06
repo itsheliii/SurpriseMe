@@ -1,3 +1,4 @@
+import { appConfig } from "../auth/runtime-config";
 import SignOutButton from "../auth/SignOutButton";
 import { useEffect, useState,  type ChangeEvent } from "react";
 import { ALLOWED_IMAGE_TYPES, type Surprise } from "@surpriseme/shared";
@@ -139,7 +140,9 @@ export default function SurpriseDetails({ id }: { id: string }) {
         </section>        
         <section className="detail-panel" aria-labelledby="delivery-title">
           <h2 id="delivery-title">Delivery & sharing</h2>
-          <p className="detail-empty">Automatic email delivery is not connected yet. The recipient page is still being built.</p>
+          <p className="detail-empty">{appConfig.emailDeliveryEnabled
+            ? (surprise.recipientEmail ? "Email delivery is enabled for this surprise." : "Copy the link to share this surprise yourself.")
+            : "Automatic email delivery is not enabled."} The recipient page is still being built.</p>
           {surprise.status !== "cancelled" && <>
             <button className="create-button detail-new-link" type="button" disabled={busy} onClick={() => setConfirmLink(true)}>{link ? "Replace recipient link" : "Generate recipient link"}</button>
             {confirmLink && <div className="action-confirmation">

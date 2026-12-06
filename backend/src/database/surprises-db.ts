@@ -33,11 +33,12 @@ export async function saveSurprise(surprise: Surprise): Promise<void> {
 
 
 // Returns the surprise, or null if it doesn't exist.
-export async function getSurprise(id: string) : Promise<Surprise | null> {
+export async function getSurprise(id: string, consistentRead?: boolean): Promise<Surprise | null> {
   const result = await db.send(
     new GetCommand({
       TableName: getTableName(),
       Key: { PK: `SURPRISE#${id}`, SK: "META" },
+      ...(consistentRead ? { ConsistentRead: true } : {}),
     })
   );
   return result.Item ? toSurprise(result.Item) : null;
@@ -107,19 +108,26 @@ export async function updateSurpriseFields(
   const names: Record<string, string> = { "#updatedAt": "updatedAt" };
   const values: Record<string, unknown> = { ":now": new Date().toISOString() };
   const sets: string[] = ["#updatedAt = :now"];
+  const removes: string[] = [];
 
   Object.entries(changes).forEach(([field, value], i) => {
     if (value === undefined) return;
     names[`#f${i}`] = field;
+    if (field === "recipientEmail" && value === null) {
+      removes.push(`#f${i}`);
+      return;
+    }
     values[`:v${i}`] = value;
     sets.push(`#f${i} = :v${i}`);
   });
 
+  const updateExpression = `SET ${sets.join(", ")}` +
+    (removes.length ? ` REMOVE ${removes.join(", ")}` : "");
   const result = await db.send(
     new UpdateCommand({
       TableName: getTableName(),
       Key: { PK: `SURPRISE#${id}`, SK: "META" },
-      UpdateExpression: `SET ${sets.join(", ")}`, 
+      UpdateExpression: updateExpression,
       ConditionExpression: "attribute_exists(PK)",
       ExpressionAttributeNames: names,
       ExpressionAttributeValues: values,

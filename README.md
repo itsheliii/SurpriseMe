@@ -60,6 +60,20 @@ After all stacks finish deploying, go to **CloudFormation → Stacks → Surpris
 npm run cdk -- destroy SurpriseMeStack -c website=true
 ```
 
+## Scheduled email delivery
+
+Email delivery is optional. Verify a sender address in Amazon SES in the same AWS account and region as the app. If the account is in the SES sandbox, verify the recipient address too. You can use your own verified address for both when testing.
+
+For GitHub Actions, add the repository variable `SURPRISEME_SENDER_EMAIL` with the verified sender address before merging. For a manual hosted deployment, set that same variable in CloudShell:
+
+```bash
+SURPRISEME_SENDER_EMAIL='you@example.com' npm run cdk -- deploy SurpriseMeStack -c website=true -o "$(mktemp -d /tmp/surpriseme-cdk.XXXXXX)"
+```
+
+Keep the variable set for later deployments that should retain email delivery. Create a new surprise with your verified address and a reveal time a few minutes ahead. Create another surprise with the email field blank. Only the first should send an email. Editing the reveal time reschedules delivery. Clearing the address or cancelling the surprise removes the pending schedule. Existing surprises are scheduled when their delivery time or email is changed after the feature is enabled.
+
+Emailed links use the same public reveal API and can coexist with manually generated links. The recipient frontend must support `/open/{token}` for the emailed link to display the surprise.
+
 ## Documentation
 
 - [docs/api.md](docs/api.md): every endpoint, what it expects and returns

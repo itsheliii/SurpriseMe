@@ -1,3 +1,4 @@
+import { appConfig } from "../auth/runtime-config";
 import SignOutButton from "../auth/SignOutButton";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { ALLOWED_IMAGE_TYPES, EVENT_TYPES, REVEAL_STYLES, LIMITS, createSurpriseSchema } from "@surpriseme/shared";
@@ -10,7 +11,6 @@ import "../styles/create-surprise.css";
 export default function CreateSurprise() {
   const draftId = new URLSearchParams(window.location.search).get("draft");
   const [details, setDetails] = useState({ title: "", recipientName: "", recipientEmail: "", eventType: "birthday", revealStyle: "simple-fade", deliverAt: "" });
-  const [originalEmail, setOriginalEmail] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(Boolean(draftId));
@@ -29,7 +29,6 @@ export default function CreateSurprise() {
       const date = new Date(draft.deliverAt);
       const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
       setDetails({ title: draft.title, recipientName: draft.recipientName, recipientEmail: draft.recipientEmail ?? "", eventType: draft.eventType, revealStyle: draft.revealStyle, deliverAt: localDate });
-      setOriginalEmail(draft.recipientEmail ?? "");
       setHasAttachedPhoto(Boolean(draft.photo));
     }).catch((error) => {
       if (active) { setError(requestError(error)); setLoadFailed(true); }
@@ -51,9 +50,6 @@ export default function CreateSurprise() {
     }
     const parsed = createSurpriseSchema.safeParse({ ...details, recipientEmail: details.recipientEmail.trim() || undefined, deliverAt: date.toISOString() });
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Check your details."); return; }
-    if (draftId && originalEmail && !details.recipientEmail.trim()) {
-      setError("Removing an existing recipient email is not supported yet. Enter an email address."); return;
-    }
     if (selectedPhoto) {
       const photoError = validatePhotos([selectedPhoto], 0);
       if (photoError) {
@@ -65,11 +61,10 @@ export default function CreateSurprise() {
     try {
       const existingId = draftId ?? savedId;
       const saved = existingId
-        ? await updateSurprise(existingId, parsed.data)
+        ? await updateSurprise(existingId, { ...parsed.data, recipientEmail: parsed.data.recipientEmail ?? null })
         : await createSurprise(parsed.data);
 
       setSavedId(saved.id);
-      setOriginalEmail(saved.recipientEmail ?? "");
 
       if (selectedPhoto) {
         await uploadPhoto(saved.id, selectedPhoto);
@@ -91,7 +86,9 @@ export default function CreateSurprise() {
     <main className="dashboard-main creation-main">
       <h1>{draftId ? "Edit surprise" : "Create a surprise"}</h1>
       <p className="dashboard-description">Set the recipient, occasion, and reveal time.</p>
-      <p className="local-draft-note">Surprise details are saved to your account. Automatic email delivery is not connected yet.</p>
+      <p className="local-draft-note">{appConfig.emailDeliveryEnabled
+        ? "Add a recipient email to send the link at reveal time. Leave it blank to share the link yourself."
+        : "Surprise details are saved to your account. Automatic email delivery is not enabled."}</p>
       <form onSubmit={save} className="creation-form">
         <fieldset disabled={loading || busy || loadFailed}>
           <legend>Surprise details</legend>
