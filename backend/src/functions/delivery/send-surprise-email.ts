@@ -40,5 +40,8 @@ export async function handler(event: unknown): Promise<void> {
       surpriseId,
       errorName: error instanceof Error ? error.name : "UnknownError",
     });
+
+    await releaseEmailDelivery(surprise, tokenHash);
+    throw new Error("SES could not confirm the SurpriseMe email send.");
   }
 }
