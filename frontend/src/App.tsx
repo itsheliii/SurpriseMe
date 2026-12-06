@@ -1,3 +1,4 @@
+import OpenSurprise from "./pages/OpenSurprise";
 import RequireAuth from "./auth/RequireAuth";
 import SurpriseDetails from "./pages/SurpriseDetails";
 import SignIn from "./pages/SignIn";
@@ -8,6 +9,8 @@ import Home from "./pages/Home";
 export default function App() {
   // Separate screens for local development; Cognito keeps its existing callback.
   const path = window.location.pathname.replace(/\/$/, "") || "/";
+  const recipientRoute = /^\/open\/([^/]+)$/.exec(path);
+  if (recipientRoute) return <OpenSurprise key={recipientRoute[1]} token={recipientRoute[1]} />;
   if (path === "/surprises/new") return <RequireAuth><CreateSurprise /></RequireAuth>;
   const surpriseRoute = /^\/surprises\/([^/]+)$/.exec(path);
   if (surpriseRoute) return <RequireAuth><SurpriseDetails id={surpriseRoute[1]} /></RequireAuth>;

@@ -142,7 +142,7 @@ export default function SurpriseDetails({ id }: { id: string }) {
           <h2 id="delivery-title">Delivery & sharing</h2>
           <p className="detail-empty">{appConfig.emailDeliveryEnabled
             ? (surprise.recipientEmail ? "Email delivery is enabled for this surprise." : "Copy the link to share this surprise yourself.")
-            : "Automatic email delivery is not enabled."} The recipient page is still being built.</p>
+            : "Automatic email delivery is not enabled."} You can copy the recipient link below.</p>
           {surprise.status !== "cancelled" && <>
             <button className="create-button detail-new-link" type="button" disabled={busy} onClick={() => setConfirmLink(true)}>{link ? "Replace recipient link" : "Generate recipient link"}</button>
             {confirmLink && <div className="action-confirmation">
