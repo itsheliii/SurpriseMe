@@ -3,6 +3,7 @@ import { z } from "zod";
 import { claimEmailDelivery, releaseEmailDelivery } from "../../database/email-delivery-db";
 import { getSurprise } from "../../database/surprises-db";
 import { generateToken, hashToken } from "../../utils/tokens";
+import { logger } from "../../utils/logger";
 
 const ses = new SESv2Client({ maxAttempts: 1 });
 const deliveryEvent = z.object({ surpriseId: z.string().uuid(), deliverAt: z.string().datetime() });
@@ -34,9 +35,10 @@ export async function handler(event: unknown): Promise<void> {
         },
       },
     }));
-  } catch {
-    // Keep the token valid in case SES accepted the request before the connection failed.
-    await releaseEmailDelivery(surprise, tokenHash);
-    throw new Error("SES could not confirm the SurpriseMe email send.");
+  } catch (error) {
+    logger.error("SES SendEmail failed", {
+      surpriseId,
+      errorName: error instanceof Error ? error.name : "UnknownError",
+    });
   }
 }
