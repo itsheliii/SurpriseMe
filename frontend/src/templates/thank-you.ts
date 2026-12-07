@@ -3,19 +3,20 @@ import type { EventTemplate } from "./types";
 export const thankYou: EventTemplate = {
   eventType: "thank-you",
   label: "Thank You",
-  vibe: "Mint Fresh",
+  vibe: "Golden Letter",
   headline: "Thank You!",
   colors: {
-    background: "#BFEFD9",
-    texture: "rgba(15,122,90,0.08)",
-    text: "#0F3B2E",
-    ribbon: "#FF6B57",
-    button: "#0F7A5A",
+    background: "#F4E8D2",
+    texture: "rgba(217,164,65,0.10)",
+    text: "#1F3A33",
+    ribbon: "#2F6F62",
+    button: "#2F6F62",
     buttonText: "#FFFFFF",
-    paper: "#FFFDF4",
-    note: "#0F7A5A",
+    paper: "#FFFDF6",
+    note: "#2F6F62",
   },
+  layout: "letter",
   effect: "bubbles", // TODO: build this animation
-  sound: "warm-chime.mp3", // TODO: add this sound file to frontend/public/sounds/
-  defaultRevealStyle: "gift-unwrap",
+  sound: "synth", // made in the browser, see effects/sound.ts
+  defaultRevealStyle: "simple-fade",
 };

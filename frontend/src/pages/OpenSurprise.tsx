@@ -3,7 +3,11 @@ import type { OpenSurpriseResponse } from "@surpriseme/shared";
 import { openSurprise } from "../api/open-surprise";
 import { ApiError } from "../api/client";
 import { getTemplate } from "../templates";
+import { LetterScene, StoryHero } from "../templates/layout-art";
+import { playRevealSound } from "../effects/sound";
+import { ScratchCard } from "../effects/ScratchCard";
 import "../styles/open-surprise.css";
+import "../styles/template-layouts.css";
 
 function Gift() {
   return <svg viewBox="0 0 240 220" aria-hidden="true" className="recipient-gift">
@@ -33,6 +37,7 @@ export default function OpenSurprise({ token }: { token: string }) {
   const [opened, setOpened] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState(Date.now());
+  const [unwrapping, setUnwrapping] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -89,10 +94,16 @@ export default function OpenSurprise({ token }: { token: string }) {
     "--ink": colors.text, "--ribbon": colors.ribbon, "--paper": colors.paper,
     "--button": colors.button, "--button-text": colors.buttonText, "--note": colors.note,
   } as CSSProperties;
+  const openGift = () => {
+    if (!data || data.state !== "open" || unwrapping) return;
+    playRevealSound(data.revealStyle);
+    if (data.revealStyle === "gift-unwrap") { setUnwrapping(true); window.setTimeout(() => setOpened(true), 1100); }
+    else setOpened(true);
+  };
   const remaining = data?.state === "countdown" ? Math.max(0, Math.ceil((Date.parse(data.deliverAt) - now) / 1000)) : 0;
   const units = [Math.floor(remaining / 86400), Math.floor(remaining / 3600) % 24, Math.floor(remaining / 60) % 60, remaining % 60];
 
-  return <div className="recipient" style={theme}>
+  return <div className="recipient" style={theme} data-layout={template.layout}>
     <header className="recipient-header"><a href="/" className="recipient-logo">SurpriseMe</a><span>A gift, just for you</span></header>
     <main className="recipient-main">
       {notFound ? <section className="recipient-state"><h1>This gift couldn't be found.</h1><p>The link may be invalid or the surprise may have been cancelled. Ask the sender for a new link.</p></section>
@@ -108,8 +119,10 @@ export default function OpenSurprise({ token }: { token: string }) {
           <p className="recipient-small">Keep this link. No account needed.</p>
         </section> : !opened ? <section className="recipient-state">
           <p className="recipient-note">For {data.recipientName}</p><h1>It's time.<br />This one's for you.</h1>
-          <button className="recipient-open-gift" type="button" aria-label="Open your surprise" onClick={() => setOpened(true)}><Gift /><span className="recipient-button">Open your surprise</span></button>
+          {data.revealStyle === "scratch-off" ? <><ScratchCard onDone={() => { playRevealSound(data.revealStyle); setOpened(true); }}><Gift /></ScratchCard><p className="scratch-hint">Rub the gold with your finger or mouse.</p><button className="recipient-link-button" type="button" onClick={() => { playRevealSound(data.revealStyle); setOpened(true); }}>Open without scratching</button></> : <button className={unwrapping ? "recipient-open-gift unwrapping" : "recipient-open-gift"} type="button" aria-label="Open your surprise" onClick={openGift}><Gift /><span className="recipient-button">Open your surprise</span></button>}
         </section> : <article className="recipient-reveal" data-reveal={data.revealStyle}>
+          {template.layout === "story" && <StoryHero photoUrl={data.photoUrls[0]} />}
+          {template.layout === "letter" && <LetterScene name={data.recipientName} />}
           <p className="recipient-note">For {data.recipientName}</p><h1>{template.headline}</h1><h2 className="recipient-title">{data.title}</h2>
           {data.revealStyle === "confetti" && <div className="recipient-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ "--i": i, "--x": `${(i * 37) % 100}%`, background: [colors.ribbon, colors.button, colors.paper][i % 3] } as CSSProperties} />)}</div>}
           <section className="recipient-messages" aria-label="Messages">

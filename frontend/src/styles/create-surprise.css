@@ -26,3 +26,13 @@
 .creation-form input:not([type=file]), .creation-form textarea, .creation-form select { border-radius: 14px; background: rgba(255, 255, 255, .7); transition: box-shadow .2s, border-color .2s; }
 .creation-form input:focus, .creation-form textarea:focus, .creation-form select:focus { outline: none; border-color: #C8102E; box-shadow: 0 0 0 4px rgba(200, 16, 46, .15); }
 .photo-preview { border-radius: 16px; transition: transform .2s; } .photo-preview:hover { transform: translateY(-4px) rotate(-1deg); }
+.photo-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.photo-list li { display: flex; align-items: center; gap: 10px; }
+.photo-list img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; }
+.photo-list span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+.photo-main { font-size: .8rem; padding: 2px 8px; border-radius: 999px; background: #d9a441; color: #3b2a1a; }
+.photo-link { background: none; border: 0; padding: 4px; font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; color: inherit; }
+
+/* Section titles sit inside the card instead of on its border */
+.creation-form legend { float: left; width: 100%; padding: 0; margin: 0 0 4px; font-size: 1.25rem; }
+.creation-form legend + * { clear: both; }

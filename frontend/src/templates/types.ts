@@ -23,7 +23,8 @@ export interface EventTemplate {
     paper: string;           // gift box, cards, message bubbles
     note: string;            // handwritten notes (must be readable on background)
   };
+  layout?: "story" | "letter"; // optional own page layout (see styles/template-layouts.css). Missing = classic
   effect: EffectName;        // TODO: build this animation
-  sound: string;             // TODO: file name in frontend/public/sounds/
+  sound: string;             // "synth" = made in the browser (effects/sound.ts). Or a file name in frontend/public/sounds/
   defaultRevealStyle: RevealStyle; // suggested style, the creator can change it
 }
