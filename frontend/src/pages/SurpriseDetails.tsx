@@ -111,7 +111,7 @@ export default function SurpriseDetails({ id }: { id: string }) {
         </section>
         <section className="detail-panel" aria-labelledby="content-title">
           <h2 id="content-title">Message &amp; photos</h2>
-          <p className="detail-empty">Message saving is coming soon.</p>
+          <p className="detail-empty">Messages you add are shown to the recipient at the reveal.</p>
 
           {surprise.photo ? (
             <p>

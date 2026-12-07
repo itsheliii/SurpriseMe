@@ -8,6 +8,7 @@ import { getSurprise, saveSurprisePhoto } from "../../database/surprises-db";
 import { getUserId } from "../../utils/auth";
 import { badRequest, json, notFound, toResponse } from "../../utils/errors";
 import { parseSurpriseId } from "../../utils/ids";
+import { photoKey } from "../../services/photos";
 
 const s3 = new S3Client({ requestChecksumCalculation: "WHEN_REQUIRED" });
 const confirmSchema = z.object({ photoId: z.string().uuid() });
@@ -84,8 +85,4 @@ function checkCanUpload(surprise: NonNullable<Awaited<ReturnType<typeof getSurpr
     throw badRequest("Photos can only be added before the reveal");
   }
   if (surprise.photo) throw badRequest("This surprise already has a photo");
-}
-
-function photoKey(surpriseId: string, photoId: string) {
-  return `surprises/${surpriseId}/${photoId}`;
 }

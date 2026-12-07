@@ -189,7 +189,8 @@ At or after `deliverAt`:
 ```
 
 - A message with a future `unlockAt` comes back with `text: ""` until that time.
-- `photoUrls` is still always empty: the open page doesn't return the photo yet.
+- `photoUrls` holds a temporary link to the surprise's photo (valid 15 minutes; the page's
+  "Refresh surprise" asks for a new one). Empty when there is no photo. Never sent before the reveal.
 - `giftCards` stays empty until gift cards exist.
 - `404` for a malformed, unknown or cancelled link.
 
@@ -202,9 +203,8 @@ New AWS accounts can only email addresses verified in SES until production acces
 
 ## Not built yet
 
-- Showing the photo on the open page
-- Saving messages from the website's create form (the endpoint exists, the form's message box is disabled)
 - Gift cards
+- A way for the owner to see or edit messages after saving them
 
 ## Known issues
 
