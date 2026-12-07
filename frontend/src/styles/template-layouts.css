@@ -7,7 +7,7 @@
 
 /* =============== Birthday: Story mode =============== */
 .recipient[data-layout="story"] { background-image: none; }
-.recipient[data-layout="story"] .recipient-main { max-width: 440px; padding: 4px 16px 40px; }
+.recipient[data-layout="story"] .recipient-main:has(.recipient-reveal) { max-width: 440px; padding: 4px 16px 40px; }
 .recipient[data-layout="story"] .recipient-reveal { text-align: left; }
 
 .story-hero { position: relative; height: 420px; border-radius: 28px; overflow: hidden; background-color: #1a1a1a;
@@ -25,7 +25,7 @@
 .story-sticker-lime { right: 22px; top: 96px; width: 88px; height: 88px; border-radius: 50%; background: #c6ff3d; color: #0d0d0d; display: grid; place-items: center; font-size: 1.6rem; letter-spacing: -.04em; animation: tpl-wob 2.4s ease-in-out infinite; }
 .story-sticker-pink { left: 16px; top: 200px; background: #ff3da5; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 1rem; animation: tpl-wob2 2.8s ease-in-out infinite; }
 
-.recipient[data-layout="story"] .recipient-note { position: relative; z-index: 2; margin: -150px 0 0; font: 800 .85rem Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--note); }
+.recipient[data-layout="story"] .recipient-reveal .recipient-note { position: relative; z-index: 2; margin: -150px 0 0; font: 800 .85rem Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--note); }
 .recipient[data-layout="story"] .recipient-reveal h1 { position: relative; z-index: 2; margin: 6px 0 10px; font: 900 clamp(2.6rem, 14vw, 3.6rem)/.92 Inter, system-ui, sans-serif; letter-spacing: -.05em; text-transform: lowercase; animation: tpl-pop .5s ease-out both; }
 .recipient[data-layout="story"] .recipient-title { display: inline-block; margin: 0 0 20px; padding: 4px 12px; border-radius: 999px; background: var(--button); color: var(--button-text); font: 800 .9rem Inter, sans-serif; }
 .recipient[data-layout="story"] .recipient-messages { gap: 10px; margin: 8px 0; max-width: none; }
@@ -91,4 +91,46 @@
   .recipient .letter-flap { transform: rotateX(180deg); z-index: 1; }
   .recipient .letter-seal, .recipient .letter-rays, .recipient .letter-confetti { display: none; }
 }
-@media (max-width: 480px) { .recipient[data-layout="story"] .recipient-main { padding: 0 12px 32px; } }
+.recipient[data-layout="story"] .recipient-gallery .recipient-photo:first-child { display: none; }
+.recipient[data-layout="story"] .recipient-gallery:has(.recipient-photo:only-child) { display: none; }
+@media (max-width: 480px) { .recipient[data-layout="story"] .recipient-main:has(.recipient-reveal) { padding: 0 12px 32px; } }
+
+
+/* Polaroid photos (story and letter). Story hides photo 1 because it is the big top picture. */
+.recipient[data-layout="story"] .recipient-gallery,
+.recipient[data-layout="letter"] .recipient-gallery { display: flex; flex-wrap: wrap; justify-content: center; max-width: 460px; margin: 22px auto 0; padding: 0 6px; }
+.recipient[data-layout="story"] .recipient-photo,
+.recipient[data-layout="letter"] .recipient-photo { width: 46%; margin: 0 -2% 14px; padding: 8px 8px 30px; background: #ffffff; border-radius: 3px; box-shadow: 0 8px 18px rgba(0, 0, 0, .3); rotate: -4deg; transition: rotate .2s ease, scale .2s ease; }
+.recipient[data-layout="story"] .recipient-photo:nth-child(even),
+.recipient[data-layout="letter"] .recipient-photo:nth-child(even) { rotate: 3deg; margin-top: 10px; }
+.recipient[data-layout="story"] .recipient-photo:nth-child(3n),
+.recipient[data-layout="letter"] .recipient-photo:nth-child(3n) { rotate: -2deg; }
+.recipient[data-layout="story"] .recipient-photo:hover,
+.recipient[data-layout="letter"] .recipient-photo:hover { rotate: 0deg; scale: 1.05; z-index: 2; }
+.recipient[data-layout="story"] .recipient-photo img,
+.recipient[data-layout="letter"] .recipient-photo img { width: 100%; height: auto; aspect-ratio: 1; max-height: none; object-fit: cover; border-radius: 0; }
+.recipient[data-layout="story"] .recipient-gallery > :nth-child(2):nth-last-child(odd),
+.recipient[data-layout="letter"] .recipient-gallery > :first-child:nth-last-child(odd) { width: 74%; }
+.recipient[data-layout="story"] .recipient-gallery > :nth-child(2):nth-last-child(odd) img,
+.recipient[data-layout="letter"] .recipient-gallery > :first-child:nth-last-child(odd) img { aspect-ratio: 4 / 5; }
+
+/* Scratch-off foil */
+.scratch-card { position: relative; width: min(320px, 100%); height: 280px; margin: 24px auto 8px; border-radius: 22px; overflow: hidden; box-shadow: 0 8px 22px rgba(0, 0, 0, .25); }
+.scratch-under { position: absolute; inset: 0; display: grid; place-items: center; background: var(--paper); }
+.scratch-under .recipient-gift { width: 200px; height: auto; }
+.scratch-foil { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.scratch-hint { margin: 6px 0 10px; font-size: .95rem; }
+.recipient-link-button { background: none; border: 0; padding: 6px; font: inherit; text-decoration: underline; color: inherit; cursor: pointer; opacity: .8; }
+
+/* Gift unwrap: the gift shakes, then the lid pops off */
+.recipient-open-gift.unwrapping { pointer-events: none; }
+.recipient-open-gift.unwrapping .recipient-gift { animation: tpl-shake .45s ease-in-out 2; }
+.recipient-open-gift.unwrapping .recipient-gift-lid { transform-box: fill-box; transform-origin: 50% 100%; animation: tpl-lid .7s cubic-bezier(.3, .8, .4, 1) .85s forwards; }
+.recipient-open-gift.unwrapping .recipient-button { opacity: 0; transition: opacity .2s; }
+@keyframes tpl-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+@keyframes tpl-lid { 0% { transform: none; opacity: 1; } 100% { transform: translateY(-90px) rotate(-24deg); opacity: 0; } }
+
+/* Each reveal style arrives its own way */
+.recipient-reveal[data-reveal="simple-fade"] { animation: tpl-fadein 1.6s ease-out both; }
+.recipient-reveal[data-reveal="gift-unwrap"] { animation: tpl-pop .7s cubic-bezier(.3, 1.4, .5, 1) both; }
+.recipient-reveal[data-reveal="scratch-off"] { animation: tpl-fadein .6s ease-out both; }

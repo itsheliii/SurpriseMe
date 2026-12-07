@@ -71,3 +71,31 @@ export function playRevealSound(style: RevealStyle): void {
     // Sound is a bonus. Never let it break the page.
   }
 }
+
+// One short scratchy sound. Called while someone scratches the foil.
+export function playScratchTick(): void {
+  try {
+    const AudioCtor = window.AudioContext ?? (window as AudioWindow).webkitAudioContext;
+    if (!AudioCtor) return;
+    context = context ?? new AudioCtor();
+    const ac = context;
+    if (ac.state === "suspended") void ac.resume();
+    const size = Math.floor(ac.sampleRate * 0.07);
+    const buffer = ac.createBuffer(1, size, ac.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < size; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / size);
+    const source = ac.createBufferSource();
+    source.buffer = buffer;
+    const filter = ac.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.value = 2500;
+    const amp = ac.createGain();
+    amp.gain.value = 0.5;
+    source.connect(filter);
+    filter.connect(amp);
+    amp.connect(ac.destination);
+    source.start();
+  } catch {
+    // Sound is a bonus. Never let it break the page.
+  }
+}

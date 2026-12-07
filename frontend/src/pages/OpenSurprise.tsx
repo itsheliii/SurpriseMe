@@ -5,6 +5,7 @@ import { ApiError } from "../api/client";
 import { getTemplate } from "../templates";
 import { LetterScene, StoryHero } from "../templates/layout-art";
 import { playRevealSound } from "../effects/sound";
+import { ScratchCard } from "../effects/ScratchCard";
 import "../styles/open-surprise.css";
 import "../styles/template-layouts.css";
 
@@ -36,6 +37,7 @@ export default function OpenSurprise({ token }: { token: string }) {
   const [opened, setOpened] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState(Date.now());
+  const [unwrapping, setUnwrapping] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -92,6 +94,12 @@ export default function OpenSurprise({ token }: { token: string }) {
     "--ink": colors.text, "--ribbon": colors.ribbon, "--paper": colors.paper,
     "--button": colors.button, "--button-text": colors.buttonText, "--note": colors.note,
   } as CSSProperties;
+  const openGift = () => {
+    if (!data || data.state !== "open" || unwrapping) return;
+    playRevealSound(data.revealStyle);
+    if (data.revealStyle === "gift-unwrap") { setUnwrapping(true); window.setTimeout(() => setOpened(true), 1100); }
+    else setOpened(true);
+  };
   const remaining = data?.state === "countdown" ? Math.max(0, Math.ceil((Date.parse(data.deliverAt) - now) / 1000)) : 0;
   const units = [Math.floor(remaining / 86400), Math.floor(remaining / 3600) % 24, Math.floor(remaining / 60) % 60, remaining % 60];
 
@@ -111,7 +119,7 @@ export default function OpenSurprise({ token }: { token: string }) {
           <p className="recipient-small">Keep this link. No account needed.</p>
         </section> : !opened ? <section className="recipient-state">
           <p className="recipient-note">For {data.recipientName}</p><h1>It's time.<br />This one's for you.</h1>
-          <button className="recipient-open-gift" type="button" aria-label="Open your surprise" onClick={() => { playRevealSound(data.revealStyle); setOpened(true); }}><Gift /><span className="recipient-button">Open your surprise</span></button>
+          {data.revealStyle === "scratch-off" ? <><ScratchCard onDone={() => { playRevealSound(data.revealStyle); setOpened(true); }}><Gift /></ScratchCard><p className="scratch-hint">Rub the gold with your finger or mouse.</p><button className="recipient-link-button" type="button" onClick={() => { playRevealSound(data.revealStyle); setOpened(true); }}>Open without scratching</button></> : <button className={unwrapping ? "recipient-open-gift unwrapping" : "recipient-open-gift"} type="button" aria-label="Open your surprise" onClick={openGift}><Gift /><span className="recipient-button">Open your surprise</span></button>}
         </section> : <article className="recipient-reveal" data-reveal={data.revealStyle}>
           {template.layout === "story" && <StoryHero photoUrl={data.photoUrls[0]} />}
           {template.layout === "letter" && <LetterScene name={data.recipientName} />}
