@@ -100,3 +100,10 @@ it("rechecks on tab focus and removes content when a link becomes cancelled", as
   expect(screen.queryByText(opened.messages[0].text)).toBeNull();
   expect(screen.getByRole("heading", { name: "This gift couldn't be found." })).toBeTruthy();
 });
+
+it("uses the occasion template's own layout after opening", async () => {
+  fetchMock.mockResolvedValueOnce(response(opened));
+  const view = render(<OpenSurprise token={token} />); await settle();
+  fireEvent.click(screen.getByRole("button", { name: "Open your surprise" }));
+  expect(view.container.querySelector('[data-layout="story"] .story-hero')).toBeTruthy();
+});

@@ -3,19 +3,20 @@ import type { EventTemplate } from "./types";
 export const birthday: EventTemplate = {
   eventType: "birthday",
   label: "Birthday",
-  vibe: "Bubblegum Pop",
+  vibe: "Story Mode",
   headline: "Happy Birthday!",
   colors: {
-    background: "#FFC2DA",
-    texture: "rgba(124,58,237,0.07)",
-    text: "#3A0B2B",
-    ribbon: "#7C3AED",
-    button: "#7C3AED",
-    buttonText: "#FFFFFF",
-    paper: "#FFFFFF",
-    note: "#7C3AED",
+    background: "#0D0D0D",
+    texture: "rgba(255,255,255,0)",
+    text: "#FFFFFF",
+    ribbon: "#FF3DA5",
+    button: "#C6FF3D",
+    buttonText: "#0D0D0D",
+    paper: "#262626",
+    note: "#C6FF3D",
   },
+  layout: "story",
   effect: "confetti", // TODO: build this animation
-  sound: "party-pop.mp3", // TODO: add this sound file to frontend/public/sounds/
+  sound: "synth", // made in the browser, see effects/sound.ts
   defaultRevealStyle: "confetti",
 };
