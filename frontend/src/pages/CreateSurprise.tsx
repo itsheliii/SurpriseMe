@@ -1,7 +1,8 @@
 import { appConfig } from "../auth/runtime-config";
 import SignOutButton from "../auth/SignOutButton";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { ALLOWED_IMAGE_TYPES, EVENT_TYPES, REVEAL_STYLES, LIMITS, createSurpriseSchema } from "@surpriseme/shared";
+import { ALLOWED_IMAGE_TYPES, EVENT_TYPES, REVEAL_STYLES, LIMITS, addMessageSchema, createSurpriseSchema } from "@surpriseme/shared";
+import { addMessage } from "../api/messages";
 import { uploadPhoto } from "../api/photos";
 import { validatePhotos } from "./creation-validation";
 import { getSurprise, createSurprise, updateSurprise, requestError } from "../api/surprises";
@@ -18,6 +19,8 @@ export default function CreateSurprise() {
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
   const [hasAttachedPhoto, setHasAttachedPhoto] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [authorName, setAuthorName] = useState("");
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     if (!draftId) return;
@@ -50,6 +53,15 @@ export default function CreateSurprise() {
     }
     const parsed = createSurpriseSchema.safeParse({ ...details, recipientEmail: details.recipientEmail.trim() || undefined, deliverAt: date.toISOString() });
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Check your details."); return; }
+    // A message is optional, but if there is one it needs a "From" name (same rules as the backend).
+    const messageInput = message.trim() ? { authorName: authorName.trim(), text: message.trim() } : null;
+    if (messageInput) {
+      const checked = addMessageSchema.safeParse(messageInput);
+      if (!checked.success) {
+        setError(messageInput.authorName ? (checked.error.issues[0]?.message ?? "Check your message.") : "Add your name in \"From\" to sign the message.");
+        return;
+      }
+    }
     if (selectedPhoto) {
       const photoError = validatePhotos([selectedPhoto], 0);
       if (photoError) {
@@ -68,6 +80,14 @@ export default function CreateSurprise() {
 
       if (selectedPhoto) {
         await uploadPhoto(saved.id, selectedPhoto);
+        // Don't upload it again if a later step fails and the user retries.
+        setSelectedPhoto(null);
+        setHasAttachedPhoto(true);
+      }
+
+      if (messageInput) {
+        await addMessage(saved.id, messageInput);
+        setMessage("");
       }
 
       window.location.assign(`/surprises/${encodeURIComponent(saved.id)}`);
@@ -108,9 +128,11 @@ export default function CreateSurprise() {
         </fieldset>
         <fieldset disabled={loading || busy || loadFailed}>
           <legend>Message & photos</legend>
-          <p className="field-help">Message saving is coming soon. Your photo uploads when you save.</p>
+          <p className="field-help">Your message and photo are added when you save. The recipient sees them at the reveal.{draftId ? " A message written here is added as a new message." : ""}</p>
+          <label htmlFor="authorName">From <span>(your name, shown with the message)</span></label>
+          <input id="authorName" value={authorName} onChange={(event) => { setAuthorName(event.target.value); setError(""); }} maxLength={60} placeholder="e.g. Alex" />
           <label htmlFor="message">Your message</label>
-          <textarea disabled id="message" rows={4} placeholder="Message saving coming soon" />
+          <textarea id="message" rows={4} value={message} onChange={(event) => { setMessage(event.target.value); setError(""); }} maxLength={LIMITS.messageMaxLength} placeholder="Write something they'll love…" />
           <label htmlFor="photos">Photos</label>
           {hasAttachedPhoto ? (<p className="field-help">Photo already attached.</p>) : (<input id="photos" className="photo-input" type="file" accept={ALLOWED_IMAGE_TYPES.join(",")} onChange={(event) => {setSelectedPhoto(event.currentTarget.files?.[0] ?? null); setError("");}} />)}
         </fieldset>

@@ -73,6 +73,7 @@ const routes = [
     method: HttpMethod.GET,
     path: "/open/{token}",
     public: true,
+    photoAccess: "read",
   },
 
   {
