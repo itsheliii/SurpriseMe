@@ -48,10 +48,11 @@ For how the pieces fit together, see [architecture.md](architecture.md).
 }
 ```
 
-- `eventType`: `birthday`, `anniversary`, `wedding`, `graduation`, `thank-you`, `just-because`
+- `eventType`: `birthday`, `anniversary`, `wedding`, `graduation`, `thank-you`, `just-because`,
+  `get-well-soon`, `new-baby`, `farewell`, `sorry`, `good-luck`
 - `revealStyle`: `confetti`, `gift-unwrap`, `scratch-off`, `simple-fade`
 - `status`: `draft`, `scheduled`, `delivered`, `cancelled`. Today a surprise stays `draft` until
-  cancelled; `scheduled` and `delivered` arrive with scheduled delivery.
+  cancelled; nothing sets `scheduled` or `delivered` yet (the reveal email doesn't change the status).
 - `recipientEmail`, `recipientPhone` and `photo` are optional and may be missing.
 
 ## All endpoints
@@ -101,12 +102,14 @@ Returns `200 {"surprise": Surprise}`.
 ### PATCH /surprises/{id}
 
 Body: any subset of the POST /surprises fields, same rules. A new `deliverAt` must be in the future.
+`"recipientEmail": null` removes the email (and with it the reveal email).
 Only **before the reveal**. Returns `200` with the updated Surprise
 **(not wrapped in `{"surprise": ...}`, unlike GET)**. An empty body is rejected (`400`).
 
 ### DELETE /surprises/{id}
 
-Cancels: the surprise is kept with `status: "cancelled"`, its share and invite links stop working.
+Cancels: the surprise is kept with `status: "cancelled"`, its share and invite links stop working,
+and its reveal email is unscheduled.
 Returns `204` with no body.
 
 ### POST /surprises/{id}/share-link
@@ -161,7 +164,8 @@ Refused (`400`) for delivered or cancelled surprises.
 
 ## GET /open/{token} (public)
 
-The recipient's page. `token` is the last part of the share link. The server decides what is shown:
+The recipient's page. `token` is the last part of the share link, or of the link in the reveal
+email (those start with `e-`). The server decides what is shown:
 
 Before `deliverAt`:
 
@@ -189,10 +193,17 @@ At or after `deliverAt`:
 - `giftCards` stays empty until gift cards exist.
 - `404` for a malformed, unknown or cancelled link.
 
+## Reveal email (automatic, no endpoint)
+
+If a surprise has a `recipientEmail`, the recipient gets an email at `deliverAt` with a private link
+`https://<site>/open/e-<token>`. It is scheduled, moved or cancelled automatically whenever the
+surprise is created, edited or cancelled. At most one email is sent per delivery time.
+New AWS accounts can only email addresses verified in SES until production access is granted.
+
 ## Not built yet
 
-- Scheduled delivery: email at `deliverAt`, status changes to `scheduled` / `delivered` (branch `feat/scheduled-email`)
 - Showing the photo on the open page
+- Saving messages from the website's create form (the endpoint exists, the form's message box is disabled)
 - Gift cards
 
 ## Known issues

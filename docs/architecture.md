@@ -25,8 +25,11 @@ flowchart LR
     db[("DynamoDB: one table + GSI1, GSI2")]
     photos[("S3: photos, private")]
 
-    sched["EventBridge Scheduler"]
-    deliver["Delivery function"]
+    subgraph delivery ["Reveal email"]
+        schedfn["Schedule function"]
+        sched["EventBridge Scheduler"]
+        deliver["Send function"]
+    end
     ses["SES: email"]
 
     user -->|"loads the app"| cf
@@ -39,15 +42,13 @@ flowchart LR
     fns -->|"upload links, file checks"| photos
     user -->|"uploads the photo with a 5-minute link"| photos
 
-    sched -.-> deliver
-    deliver -.-> db
-    deliver -.-> ses
-
-    classDef planned stroke-dasharray: 5 5
-    class sched,deliver,ses planned
+    db -->|"every surprise change"| schedfn
+    schedfn -->|"one schedule per surprise"| sched
+    sched -->|"at deliverAt"| deliver
+    deliver --> db
+    deliver --> ses
+    ses -->|"email with private link"| user
 ```
-
-Dashed boxes are **planned** (scheduled delivery, branch `feat/scheduled-email`).
 
 ## The pieces
 
@@ -59,7 +60,10 @@ Dashed boxes are **planned** (scheduled delivery, branch `feat/scheduled-email`)
 | Backend logic | Lambda (Node.js 24) | `backend/src/functions/` | One function per route. See [api.md](api.md) |
 | Database | DynamoDB | `infrastructure/stacks/database.ts`, `backend/src/database/` | Surprises, messages and invites in one table. Only `backend/src/database/` reads or writes it |
 | Photos | S3 | `infrastructure/stacks/storage.ts`, `backend/src/functions/media/` | Private bucket. Browsers upload with a short-lived signed link, never through the backend |
+| Reveal email | DynamoDB Streams + EventBridge Scheduler + Lambda + SES | `backend/src/functions/delivery/`, `infrastructure/stacks/delivery.ts` | Watches surprise changes and keeps one timed schedule per surprise. At the reveal it sends one email with a private link |
 | Shared rules | – | `shared/` | Types, limits and input rules used by both the website and the backend |
+| Occasion templates | – | `frontend/src/templates/` | Colors, headline, animation and sound for each of the 11 occasions |
+| Deploy pipeline | GitHub Actions | `.github/workflows/` | Every push to `main`: build, all tests, CDK check, then deploy to AWS. Other branches and pull requests: the checks only |
 
 Each Lambda gets only the access it needs: read the table always, write only if its route changes
 data, and photo access only for the two photo routes. Settings come from environment variables:
@@ -74,10 +78,14 @@ Everything lives in one DynamoDB table. Each item type uses the keys differently
 | Surprise | `SURPRISE#<id>` | `META` | `OWNER#<ownerId>` / `SURPRISE#<createdAt>` | `SHARE#<token hash>` / `SURPRISE#<id>` (once a share link exists) |
 | Message | `SURPRISE#<id>` | `MSG#<createdAt>#<messageId>` | – | – |
 | Invite | `SURPRISE#<id>` | `INVITE#<token hash>` | – | `INVITE#<token hash>` / `SURPRISE#<id>` |
+| Email claim | `SURPRISE#<id>` | `EMAIL#<deliverAt>` | – | – |
+| Email link | `EMAIL_LINK#<token hash>` | `LINK` | – | – |
 
 - **GSI1** answers "list my surprises" (dashboard).
 - **GSI2** answers "which surprise or invite belongs to this link?" from the hash of a link token.
 - Messages share the surprise's `PK`, so all messages of a surprise come back in one query, oldest first.
+- The email claim exists once per surprise and delivery time, so a retry can never send a second email.
+  The email link points from the emailed token's hash to the surprise.
 
 ## Main flow: create, share, open
 
@@ -121,12 +129,15 @@ and `POST /contribute/{token}/messages` lets them add a message without an accou
   message text, even if logged by mistake.
 - **Photos stay private.** The bucket blocks public access. Upload links last 5 minutes, are tied to
   one file type and size, and can't overwrite a file. The server checks the file again before attaching it.
+- **The reveal email is private too.** Its link is a separate random token stored only as a hash, and the
+  recipient's address never leaves the database (the schedule holds only the surprise id).
 - **Rate limits** on every route (15 requests/second, bursts of 30) slow down abuse of the public links.
 
 ## Testing
 
 - `npm test` runs all tests (shared, backend, website). They need no AWS: DynamoDB, S3 and the
   login are replaced by fakes, so tests are fast and free.
-- `.github/workflows/check.yml` runs the build and all tests on GitHub for every push to `main` and
-  every pull request.
+- `.github/workflows/check.yml` runs the build, all tests and a CDK check for every branch push and
+  pull request. `.github/workflows/deploy.yml` runs the same checks on every push to `main`, then
+  deploys to AWS. **A push to `main` goes live**; a failing test stops the deploy.
 - Deploying and trying the real thing: see "Deploy the hosted app on AWS" in the README.

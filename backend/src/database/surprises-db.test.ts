@@ -105,6 +105,15 @@ describe("getSurprise", () => {
     });
   });
 
+  it("reads the latest data only when asked (consistent read)", async () => {
+    dbMock.on(GetCommand).resolves({ Item: storedItem });
+    await getSurprise(surprise.id);
+    await getSurprise(surprise.id, true);
+    const [normal, consistent] = dbMock.commandCalls(GetCommand).map((c) => c.args[0].input);
+    expect(normal.ConsistentRead).toBeUndefined();
+    expect(consistent.ConsistentRead).toBe(true);
+  });
+
   it("returns null when the surprise does not exist", async () => {
     dbMock.on(GetCommand).resolves({});
     expect(await getSurprise(surprise.id)).toBeNull();
@@ -193,6 +202,17 @@ describe("updateSurpriseFields", () => {
     );
     expectPlaceholdersMatch(input);
     expect(result).toEqual({ ...surprise, title: "New title" });
+  });
+
+  it("removes the recipient email when it is cleared (null)", async () => {
+    dbMock.on(UpdateCommand).resolves({ Attributes: storedItem });
+    await updateSurpriseFields(surprise.id, { title: "New title", recipientEmail: null });
+
+    const input = dbMock.commandCalls(UpdateCommand)[0].args[0].input;
+    expect(input.UpdateExpression).toMatch(/ REMOVE #f\d+$/);
+    expect(Object.values(input.ExpressionAttributeNames ?? {})).toContain("recipientEmail");
+    expect(Object.values(input.ExpressionAttributeValues ?? {})).not.toContain(null);
+    expectPlaceholdersMatch(input);
   });
 
   it("skips fields that are undefined", async () => {
